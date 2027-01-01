@@ -21,9 +21,10 @@ describe('first administrator', () => {
     expect((await admin.call('me')).body).toEqual({ user: null, setup: true })
     expect((await admin.call('setup', { ...BOSS, code: '0000-0000-0000' })).body.fields.code).toBeTruthy()
     expect((await admin.call('setup', { ...BOSS, code: setupCodeForTests(), password: 'halima-halima-1' })).body.fields.password).toMatch(/name/)
-    const both = await Promise.all([admin.call('setup', { ...BOSS, code: setupCodeForTests() }), s.browser().call('setup', { ...BOSS, name: 'Other', email: 'o@example.com', code: setupCodeForTests() })])
-    expect(both.map(r => r.status).sort()).toEqual([200, 409]); admin = s.browser(); const who = both[0].status === 200 ? BOSS.email : 'o@example.com'
-    expect((await admin.call('sign-in', { email: who, password: PW })).body.user.role).toBe('superadmin'); expect((await admin.call('me')).body.setup).toBe(false)
+    // The same person twice: either request may win, and the tests below sign in as them.
+    const both = await Promise.all([admin.call('setup', { ...BOSS, code: setupCodeForTests() }), s.browser().call('setup', { ...BOSS, code: setupCodeForTests() })])
+    expect(both.map(r => r.status).sort()).toEqual([200, 409]); admin = s.browser()
+    expect((await admin.call('sign-in', { email: BOSS.email, password: PW })).body.user.role).toBe('superadmin'); expect((await admin.call('me')).body.setup).toBe(false)
   })
 })
 
