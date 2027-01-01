@@ -337,6 +337,10 @@ Unit and e2e tests, permission matrix tests, responsive pass (mobile/tablet), ac
 - Only storage (`server/store.ts`) and sign-in are swapped, in `src/demo/`. Commands, checks and approvals are the server's own. The real build contains none of it.
 - The map remembers what each person last saw, so coming back to it shows what changed since.
 
+### Round 7: landing page (2027-01-01)
+- The demo opens with a landing page in the style of a Nigerian highway sign: an animated map of the real road network, one example load followed by scrolling, a film of the live map, and the three roles on a junction sign.
+- Zorbit Technology is credited, with a link, on the landing page, the sign-in page and at the foot of the menu. The name and address are in `src/config/brand.tokens.ts`.
+
 **Next:** real data (an empty start and importing the company's own records), then hosting.
 
 ### Open decisions (need confirmation)

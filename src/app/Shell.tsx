@@ -4,7 +4,7 @@ import { Bell, ChevronDown, LayoutDashboard, Map, Truck, Route, Send, Warehouse,
 import { useAuth, ROLES } from './auth'
 import { useData } from '@/data/DataContext'
 import { useAlerts } from '@/features/Misc'
-import { BRAND } from '@/config/brand.tokens'
+import { BRAND, COMPANY } from '@/config/brand.tokens'
 import { Logo, LogoMark } from '@/components/Logo'
 import { Button, Card, useToast } from '@/components/ui'
 
@@ -33,7 +33,8 @@ export function Shell() {
       {!shut[g.group] && items.map(i => <NavLink key={i.to} to={i.to} end={i.to === '/'} onClick={() => setOpen(false)} className={({ isActive }) => 'flex items-center gap-2.5 mx-2 px-2.5 py-1.5 rounded border-[1.5px] text-[14px] [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0 ' + (isActive ? 'bg-plate border-ink font-semibold' : 'border-transparent hover:bg-panel/70')}>{i.icon}<span>{i.label}</span>{i.soon && <span className="ml-auto text-[12px] text-mute">Planned</span>}</NavLink>)}</div> })}</nav>
   return <div className="min-h-full flex">
     <aside className={'fixed lg:sticky top-0 z-40 h-screen w-64 shrink-0 bg-tank border-r border-line overflow-y-auto transition-[transform,visibility] no-print ' + (open ? 'translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0')}>
-      <Link to="/" className="block px-4 pt-5 pb-2"><Logo size={34} sub="Operations Intelligence" /></Link>{nav}</aside>
+      <Link to="/" className="block px-4 pt-5 pb-2"><Logo size={34} sub="Operations Intelligence" /></Link>{nav}
+      <p className="sticky bottom-0 bg-tank px-4 py-3 border-t border-line text-[13px] text-mute">Built by <a className="font-semibold text-ink underline underline-offset-2" href={COMPANY.url} target="_blank" rel="noopener">{COMPANY.name}</a></p></aside>
     {open && <div className="fixed inset-0 z-30 bg-ink/40 lg:hidden" onClick={() => setOpen(false)} />}
     <div className="flex-1 min-w-0 flex flex-col">
       {demo ? <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print flex flex-wrap items-center gap-x-4"><span>Demo with made-up data. {demo === 'own' ? 'This copy is yours alone. Reloading the page starts it fresh.' : 'Other visitors can see what you enter, so leave out real details.'}</span><button className="underline underline-offset-2 font-semibold" onClick={leave}>Switch role</button></div> : sample && <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print">Sample data. The vehicles, trips and people shown here are made up.</div>}

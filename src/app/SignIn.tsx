@@ -3,14 +3,15 @@ import { useAuth } from './auth'
 import { Button, FormRow, Input } from '@/components/ui'
 import { Logo, LogoMark } from '@/components/Logo'
 import { ApiError, request } from '@/data/api'
-import { DEMO_ROLES } from '@/domain/demo'
+import { COMPANY } from '@/config/brand.tokens'
 import { MIN_PASSWORD, passwordProblem } from '@/domain/password'
 
 function Frame({ title, intro, children }: { title: string; intro?: ReactNode; children?: ReactNode }) {
   return <div className="min-h-full grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] grid-rows-[auto_1fr] lg:grid-rows-1">
     <div className="bg-tank relative overflow-hidden flex flex-col justify-between gap-6 px-6 py-6 lg:p-12"><Logo size={36} />
       <div className="hidden lg:block absolute -left-24 top-1/2 -translate-y-1/2 opacity-95 pointer-events-none"><LogoMark size={560} /></div>
-      <p className="relative text-[15px] max-w-[34ch] hidden lg:block">See every vehicle, load and loss, and what needs a decision today.</p></div>
+      <p className="relative text-[15px] max-w-[34ch] hidden lg:block">See every vehicle, load and loss, and what needs a decision today.</p>
+      <p className="relative text-[13px] hidden lg:block">Built by <a className="font-semibold underline underline-offset-2" href={COMPANY.url} target="_blank" rel="noopener">{COMPANY.name}</a></p></div>
     <main className="bg-panel flex items-start lg:items-center px-6 py-10 lg:px-16"><div className="w-full max-w-sm"><h1 className="text-[30px] font-bold leading-tight">{title}</h1>{intro && <div className="mt-2 text-mute">{intro}</div>}{children}</div></main></div>
 }
 /** Runs a form, shows what went wrong beside the field it belongs to, and stops a double submit. */
@@ -37,15 +38,6 @@ export function SignIn() {
     <form onSubmit={f.submit} noValidate className="mt-6"><FormRow label="Email" error={f.fields.email}><Input aria-label="Email" type="email" autoComplete="username" autoFocus value={email} onChange={e => setEmail(e.target.value)} /></FormRow>
       <FormRow label="Password" error={f.fields.password}><Password label="Password" auto="current-password" value={pw} onChange={setPw} /></FormRow><Problem>{f.error}</Problem><Button type="submit" variant="primary" className="w-full justify-center" loading={f.busy}>Sign in</Button></form>
     <p className="mt-6 text-[13px] text-mute">Forgotten your password, or new here? Ask an administrator for a password link.</p></Frame>
-}
-/** The demo's first page. Each choice signs the visitor in with no password. */
-export function TryDemo() {
-  const { enter, notice, demo } = useAuth(); const [busy, setBusy] = useState(''); const [error, setError] = useState('')
-  const go = async (role: string) => { if (busy) return; setBusy(role); setError(''); try { await enter('try', { role }) } catch (e) { setError((e as Error).message); setBusy('') } }
-  return <Frame title="Try the demo" intro={notice || 'No password needed. Pick a job and look around.'}>
-    <div className="mt-6 space-y-3">{DEMO_ROLES.map((r, i) => <button key={r.role} disabled={!!busy} onClick={() => go(r.role)} className={'block w-full text-left rounded border-[1.5px] border-ink px-4 py-3 disabled:opacity-60 ' + (i ? 'hover:bg-brand-50' : 'bg-plate hover:brightness-95')}><b className="block font-semibold">{busy === r.role ? 'Opening…' : r.label}</b><span className="block text-[13px] mt-0.5">{r.about}</span></button>)}</div>
-    <div className="mt-3"><Problem>{error}</Problem></div>
-    <p className="mt-4 text-[13px] text-mute">Every vehicle, trip and person here is made up. {demo === 'own' ? 'You get your own copy, so change anything you like. Nobody else sees it, and it starts fresh when you reload the page.' : 'Other visitors can see what you enter, so leave out real names and details. Everything starts fresh at 3 am, Lagos time.'}</p></Frame>
 }
 export function Setup() {
   const { enter } = useAuth(); const [x, setX] = useState({ code: '', name: '', email: '', password: '', again: '' }); const set = (k: keyof typeof x) => (e: { target: { value: string } }) => setX({ ...x, [k]: e.target.value })

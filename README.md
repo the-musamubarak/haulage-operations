@@ -1,6 +1,12 @@
 # Litremark Operations Intelligence
 
+**[Try the live demo](https://haulage-operations.vercel.app)**. There is no password, and you get your own private copy.
+
+[![The demo's landing page, with tankers moving along Nigeria's highways](docs/screenshots/landing.png)](https://haulage-operations.vercel.app)
+
 An operations app for petroleum haulage companies in Nigeria. It follows every vehicle, trip and load, shows where product goes missing, and lists what needs a decision today.
+
+Designed and built by [Zorbit Technology](https://www.zorbittechnology.com.ng).
 
 ![Dashboard with the fleet by status and the problems that need attention](docs/screenshots/dashboard.png)
 
@@ -44,7 +50,11 @@ While changing code, run `npm run dev:server` in one terminal and `npm run dev` 
 ## The demo
 A copy for people to try: the same code with made-up data and no passwords. Visitors pick administrator, operations manager or dispatch officer.
 
-![The demo's first page, with three roles to choose from](docs/screenshots/demo.png)
+| One load, from Lagos to Abuja | Choosing a role |
+|---|---|
+| ![A tanker passing a road sign that shows the distance to Ilorin and Abuja](docs/screenshots/landing-load.png) | ![A road sign with the three roles](docs/screenshots/landing-roles.png) |
+
+The landing page is in `src/landing/`. The opening map uses the same OpenStreetMap highways as the app, thinned out to 20 KB, and the distances on the road signs are measured on them. All of its movement stops for people who ask their device for less motion, except what they scroll themselves. The map film is a recording of the app. If the map changes a lot, record it again.
 
 **In the browser, for a website or portfolio.** `npm run build:demo` makes plain files in `dist-demo`. They run the server's own rules (`server/commands.ts`) inside the visitor's browser, so there is no server to wait for or pay for. Each visitor gets a private copy that starts fresh when the page is reloaded. To put it on [Vercel](https://vercel.com/new), import this repository. `vercel.json` holds the settings.
 
@@ -90,7 +100,7 @@ Working, with sample data. It cannot yet start empty or import a company's own r
 Run the tests with `npm test`.
 
 ## Licence
-[MIT](LICENSE). You may use, change and sell this code if you keep the copyright notice. It comes without a warranty.
+[MIT](LICENSE). You may use, change and sell this code if you keep the copyright notice. It comes without a warranty. Built by [Zorbit Technology](https://www.zorbittechnology.com.ng).
 
 It uses these packages, which keep their own licences:
 
@@ -106,4 +116,4 @@ It uses these packages, which keep their own licences:
 | [recharts](https://www.npmjs.com/package/recharts) | MIT |
 | [zod](https://www.npmjs.com/package/zod) | MIT |
 
-The map data in `src/data/geo/` and `server/sampleRoutes.json` is © OpenStreetMap contributors under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), not MIT.
+The map data in `src/data/geo/`, `src/landing/network.json` and `server/sampleRoutes.json` is © OpenStreetMap contributors under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), not MIT.

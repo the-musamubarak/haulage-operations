@@ -1,7 +1,7 @@
 import { HashRouter, Route, Routes, Navigate } from 'react-router-dom'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Shell, RequireModule } from './Shell'
-import { ChoosePassword, Offline, Setup, SignIn, TryDemo } from './SignIn'
+import { ChoosePassword, Offline, Setup, SignIn } from './SignIn'
 import { useAuth } from './auth'
 import { DataProvider } from '@/data/DataContext'
 import Dashboard from '@/features/Dashboard'
@@ -13,6 +13,8 @@ import type { ReactNode } from 'react'
 
 /** The map is large, so it is only loaded when someone opens it. */
 const OpsMap = lazy(() => import('@/features/OpsMap'))
+/** Only the demo opens with this page. The real app goes straight to sign in. */
+const Landing = lazy(() => import('@/landing/Landing'))
 const R = (mod: string, el: ReactNode) => <RequireModule mod={mod}>{el}</RequireModule>
 const linkToken = () => /^#\/password\/([\w-]{20,})$/.exec(location.hash)?.[1] ?? ''
 /** Nothing is loaded from the server until someone has signed in. */
@@ -24,7 +26,7 @@ export function Gate() {
   if (state === 'loading') return null
   if (state === 'offline') return <Offline />
   if (state === 'setup') return <Setup />
-  if (state === 'out') return demo ? <TryDemo /> : <SignIn />
+  if (state === 'out') return demo ? <Suspense fallback={<div className="min-h-full bg-brand-700" />}><Landing /></Suspense> : <SignIn />
   return <DataProvider key={userId}><App /></DataProvider>
 }
 export default function App() {
