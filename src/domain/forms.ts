@@ -10,7 +10,7 @@ import * as rules from './recordRules'
 import { ROLES, userErrors } from './roles'
 import type * as T from './types'
 
-export interface FieldDef { key: string; label: string; type: 'text' | 'number' | 'date' | 'select' | 'textarea' | 'bool'; options?: (string | { value: string; label: string })[]; required?: boolean; min?: number; max?: number
+export interface FieldDef { key: string; label: string; type: 'text' | 'number' | 'date' | 'select' | 'textarea' | 'bool' | /** A spot on the map, written as "latitude, longitude". */ 'place'; options?: (string | { value: string; label: string })[]; required?: boolean; min?: number; max?: number
   /** Whole numbers only. */ int?: boolean; /** Refuse dates after today. */ notFuture?: boolean; /** Names for yes and no. */ yesNo?: [string, string]; /** Only offer this field when creating. */ newOnly?: boolean }
 type X = Record<string, any>
 export interface FormCtx extends rules.RuleCtx { drivers: T.Driver[]; clients: T.Client[]; users: T.AppUser[] }
@@ -43,7 +43,7 @@ export const FORMS: Partial<Record<string, FormDef>> = {
   },
   depots: {
     mods: ['depots'], canDelete: true,
-    fields: (c, cur) => [{ key: 'name', label: 'Depot name', type: 'text', required: true }, { key: 'city', label: 'City', type: 'text', required: true }, { key: 'state', label: 'State', type: 'text', required: true }, { key: 'manager', label: 'Manager', type: 'text', required: true }, { key: 'status', label: 'Status', type: 'select', required: true, options: ['Operational', 'Limited', 'Closed'] }, { key: 'lat', label: 'Latitude', type: 'number', min: 4, max: 14 }, { key: 'lng', label: 'Longitude', type: 'number', min: 2, max: 15 }],
+    fields: (c, cur) => [{ key: 'name', label: 'Depot name', type: 'text', required: true }, { key: 'city', label: 'City', type: 'text', required: true }, { key: 'state', label: 'State', type: 'text', required: true }, { key: 'manager', label: 'Manager', type: 'text', required: true }, { key: 'status', label: 'Status', type: 'select', required: true, options: ['Operational', 'Limited', 'Closed'] }, { key: 'place', label: 'Exact location', type: 'place', required: true }],
   },
   drivers: {
     mods: ['drivers'], canDelete: true,
@@ -54,7 +54,7 @@ export const FORMS: Partial<Record<string, FormDef>> = {
     mods: ['theft'], canDelete: true,
     fields: (c, cur) => [{ key: 'type', label: 'Type', type: 'select', required: true, options: ['Siphoning in transit', 'Unauthorised discharge', 'Seal tampering', 'Armed robbery / hijack', 'Depot loss', 'Short delivery with broken seal'] },
       { key: 'vehicleId', label: 'Vehicle', type: 'select', required: true, options: c.vehicles.map(v => ({ value: v.id, label: `${v.fleetId} (${v.plate})` })) }, { key: 'product', label: 'Product', type: 'select', required: true, options: ['PMS', 'AGO', 'ATK', 'LPG', 'CNG'] },
-      { key: 'state', label: 'State of occurrence', type: 'select', required: true, options: uniq(CITY_LIST.map(c => c.state)) }, { key: 'location', label: 'Location description', type: 'text', required: true }, { key: 'estQty', label: 'Estimated quantity lost', type: 'number', min: 0 },
+      { key: 'state', label: 'State of occurrence', type: 'select', required: true, options: uniq(CITY_LIST.map(c => c.state)) }, { key: 'location', label: 'Location description', type: 'text', required: true }, { key: 'place', label: 'Exact spot, if known', type: 'place' }, { key: 'estQty', label: 'Estimated quantity lost', type: 'number', min: 0 },
       { key: 'occurredAt', label: 'Date occurred', type: 'date', required: true, notFuture: true }, { key: 'sealIntact', label: 'Seal when checked', type: 'bool', required: true, yesNo: ['Intact', 'Broken'] }, { key: 'policeReported', label: 'Reported to police', type: 'bool', required: true },
       { key: 'status', label: 'Status', type: 'select', required: true, options: ['Reported', 'Under investigation', 'Substantiated', 'Not substantiated', 'Closed'] }],
     transform: (x, prev, c) => rules.theftRecord(x, prev, c),
@@ -76,7 +76,7 @@ export const FORMS: Partial<Record<string, FormDef>> = {
     mods: ['incidents'], canDelete: true,
     fields: (c, cur) => [{ key: 'title', label: 'Title', type: 'text', required: true }, { key: 'category', label: 'Category', type: 'select', required: true, options: ['Road traffic accident', 'Vehicle breakdown', 'Fuel leakage', 'Product spillage', 'Fire outbreak', 'Cargo loss', 'Theft', 'Route deviation', 'Driver misconduct', 'Delivery discrepancy', 'Security incident', 'Environmental incident', 'Near miss', 'Other operational incident'] },
       { key: 'severity', label: 'Severity', type: 'select', required: true, options: SEV }, { key: 'occurredAt', label: 'Date occurred', type: 'date', required: true, notFuture: true }, { key: 'vehicleId', label: 'Vehicle', type: 'select', required: true, options: c.vehicles.map(v => ({ value: v.id, label: `${v.fleetId} (${v.plate})` })) },
-      { key: 'status', label: 'Status', type: 'select', required: true, options: ['Reported', 'Under Review', 'Under Investigation', 'Action Required', 'Resolved', 'Closed'] }, { key: 'rootCause', label: 'Root cause (if known)', type: 'text' }, { key: 'financialImpact', label: 'Financial impact (₦)', type: 'number', min: 0 }],
+      { key: 'status', label: 'Status', type: 'select', required: true, options: ['Reported', 'Under Review', 'Under Investigation', 'Action Required', 'Resolved', 'Closed'] }, { key: 'place', label: 'Exact spot, if known', type: 'place' }, { key: 'rootCause', label: 'Root cause (if known)', type: 'text' }, { key: 'financialImpact', label: 'Financial impact (₦)', type: 'number', min: 0 }],
     transform: (x, prev, c) => rules.incidentRecord(x, prev, c),
   },
   risks: {
@@ -108,6 +108,10 @@ export const FORMS: Partial<Record<string, FormDef>> = {
   },
 }
 
+/** Reads "9.0765, 7.3986", the way Google Maps copies a point. */
+export const readPlace = (v: unknown): { lat: number; lng: number } | null => { const m = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(String(v ?? '')); return m && +m[1] >= 4 && +m[1] <= 14 && +m[2] >= 2.5 && +m[2] <= 15 ? { lat: +m[1], lng: +m[2] } : null }
+export const writePlace = (p: { lat: number; lng: number }) => `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`
+
 function schemaFor(fields: FieldDef[], prev: X | undefined) {
   const shape: Record<string, z.ZodTypeAny> = {}
   for (const f of fields) {
@@ -115,6 +119,7 @@ function schemaFor(fields: FieldDef[], prev: X | undefined) {
     if (f.type === 'number') { let n = z.number({ error: `${f.label} must be a number` }).max(1e11, `${f.label} is too large`); if (f.int) n = n.int(`${f.label} must be a whole number`); if (f.min != null) n = n.min(f.min, `${f.label} must be at least ${f.min}`); if (f.max != null) n = n.max(f.max, `${f.label} must be at most ${f.max}`); s = n }
     else { const t = z.string({ error: `${f.label} is required` }).trim().max(f.type === 'textarea' ? 4000 : 300, `${f.label} is too long`); s = f.required ? t.min(1, `${f.label} is required`) : t }
     if (f.type === 'date') s = (s as z.ZodString).refine(v => !v || (/^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v)) && v >= '1990-01-01' && v <= '2100-01-01'), `${f.label} is not a valid date`).refine(v => !f.notFuture || !v || v <= lagosDay(Date.now()), `${f.label} cannot be in the future`)
+    if (f.type === 'place') s = s.refine(v => !v || readPlace(v), 'Use a point in Nigeria, such as 9.07650, 7.39860')
     if (f.type === 'bool') s = s.refine(v => v === 'true' || v === 'false', `${f.label} is required`)
     // A stored choice that is no longer offered may stay, but nobody can newly pick it.
     if (f.type === 'select') { const ok = new Set(f.options!.map(o => (typeof o === 'string' ? o : o.value))); s = s.refine(v => ok.has(v as string) || (!v && !f.required) || (prev && v === (prev[f.key] ?? '')), `${f.label} is not one of the choices`) }
@@ -124,7 +129,7 @@ function schemaFor(fields: FieldDef[], prev: X | undefined) {
 }
 export const formFields = (table: string, c: FormCtx, cur?: X) => (FORMS[table]?.fields(c, cur) ?? []).filter(f => !cur || !f.newOnly)
 /** What a form shows for a stored record. */
-export const formValues = (fields: FieldDef[], r: X): X => Object.fromEntries(fields.map(f => { const v = r[f.key]; return [f.key, f.type === 'date' ? (v ? lagosDay(v) : '') : f.type === 'bool' ? String(!!v) : v ?? ''] }))
+export const formValues = (fields: FieldDef[], r: X): X => Object.fromEntries(fields.map(f => { const v = r[f.key]; return [f.key, f.type === 'date' ? (v ? lagosDay(v) : '') : f.type === 'bool' ? String(!!v) : f.type === 'place' ? ((f.required || r.pinned) && r.lat != null ? writePlace(r as any) : '') : v ?? ''] }))
 
 /** Turns form values into a record ready to save, or into messages by field. Keys that are not on the form are dropped. */
 export function checkForm(table: string, values: X, prev: X | undefined, c: FormCtx): { errors: Record<string, string> } | { data: X } {
@@ -137,6 +142,11 @@ export function checkForm(table: string, values: X, prev: X | undefined, c: Form
     if (f.type === 'bool') data[f.key] = data[f.key] === 'true'
     // A date that was not touched keeps its stored time of day.
     if (f.type === 'date' && data[f.key]) data[f.key] = prev && data[f.key] === start![f.key] ? prev[f.key] : new Date(data[f.key] + 'T12:00:00Z').toISOString()
+  }
+  for (const f of fields) if (f.type === 'place') {
+    const p = readPlace(data[f.key]), same = prev && data[f.key] === start![f.key]; delete data[f.key]
+    // Optional: a cleared pin is removed. Untouched: the stored point keeps its full detail.
+    if (f.required) Object.assign(data, same ? { lat: prev.lat, lng: prev.lng } : p); else if (same && prev.pinned) Object.assign(data, { lat: prev.lat, lng: prev.lng, pinned: true }); else if (p) Object.assign(data, p, { pinned: true }); else if (prev?.pinned) Object.assign(data, { lat: undefined, lng: undefined, pinned: false })
   }
   const errors = def.validate?.(data, prev, c) ?? {}; if (Object.keys(errors).length) return { errors }
   return { data: { ...(prev ? {} : def.defaults), ...(def.transform ? def.transform(data, prev, c) : data) } }

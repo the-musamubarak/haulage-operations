@@ -30,7 +30,7 @@ describe('app', () => {
     type('Password', 'orange kettle 48 river'); fireEvent.click(screen.getByRole('button', { name: 'Sign in' })); await screen.findByRole('button', { name: 'Sign out' }, { timeout: 20000 }); cleanup()
   })
   it('renders every route without crashing', async () => {
-    for (const route of ROUTES) { const r = await mount(route); expect(r.container.querySelector('h1'), route).not.toBeNull(); expect(r.container.textContent).not.toMatch(/Something went wrong|Access restricted/); cleanup() }
+    for (const route of ROUTES) { const r = await mount(route); await waitFor(() => expect(r.container.querySelector('h1'), route).not.toBeNull(), { timeout: 20000 }); expect(r.container.textContent).not.toMatch(/Something went wrong|Access restricted/); cleanup() }
   })
   it('a password link signs the person in with only their own role', async () => {
     await b.call('sign-out', {}); window.location.hash = '#/password/' + (await createLink('usr-13', 'test')).token; show(); await screen.findByText('Choose your password'); type('New password', 'seven quiet lanterns 9'); type('New password again', 'seven quiet lanterns 9'); fireEvent.click(screen.getByRole('button', { name: /Save password/ }))

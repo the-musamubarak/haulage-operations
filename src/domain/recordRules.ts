@@ -41,7 +41,7 @@ export function theftRecord(x: X, prev: T.TheftReport | undefined, c: RuleCtx): 
     const v = c.vehicles.find(v => v.id === x.vehicleId); const t = tripOn(c.trips, x.vehicleId, x.occurredAt)
     Object.assign(out, { tripId: t?.id ?? null, driverId: t?.driverId ?? v?.driverId ?? null, depotId: t?.depotId ?? v?.depotId })
   }
-  if (!prev || x.state !== prev.state) { const city = CITY_LIST.find(p => p.state === x.state)!; Object.assign(out, { lat: city.lat, lng: city.lng }) }
+  if (!out.pinned && (!prev || x.state !== prev.state || prev.pinned)) { const city = CITY_LIST.find(p => p.state === x.state)!; Object.assign(out, { lat: city.lat, lng: city.lng }) }
   if (!prev || x.estQty !== prev.estQty || x.product !== prev.product) out.estValue = Math.round(x.estQty * priceAt(x.product, x.occurredAt, c.settings.prices))
   return out
 }

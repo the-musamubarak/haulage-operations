@@ -48,7 +48,7 @@ export interface Fault extends Base {
 export type TheftType = 'Siphoning in transit' | 'Unauthorised discharge' | 'Seal tampering' | 'Armed robbery / hijack' | 'Depot loss' | 'Short delivery with broken seal'
 export interface TheftReport extends Base {
   reportNo: string; type: TheftType; vehicleId: ID; driverId: ID | null; tripId: ID | null; depotId: ID
-  product: ProductCode; state: string; location: string; lat: number; lng: number
+  product: ProductCode; state: string; location: string; lat: number; lng: number; /** True when someone marked the exact spot. Otherwise the point only stands for the state. */ pinned?: boolean
   estQty: number; estValue: number; reportedAt: string; occurredAt: string; sealIntact: boolean; policeReported: boolean
   status: 'Reported' | 'Under investigation' | 'Substantiated' | 'Not substantiated' | 'Closed'; reportedBy: string
 }
@@ -56,7 +56,7 @@ export interface TheftReport extends Base {
 export type Severity = 'Low' | 'Medium' | 'High' | 'Critical'
 export interface Incident extends Base {
   incidentNo: string; title: string; category: string; severity: Severity; occurredAt: string
-  vehicleId: ID | null; driverId: ID | null; depotId: ID; state: string
+  vehicleId: ID | null; driverId: ID | null; depotId: ID; state: string; /** Only when someone marked the exact spot. */ lat?: number; lng?: number; pinned?: boolean
   status: 'Reported' | 'Under Review' | 'Under Investigation' | 'Action Required' | 'Resolved' | 'Closed'
   rootCause: string; financialImpact: number
 }

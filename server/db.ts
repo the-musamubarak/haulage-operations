@@ -47,7 +47,7 @@ export class Table<R extends Row> {
 }
 
 /** Counts changes, so a browser can ask for only what is new. It starts again with the server, which `epoch` tells the browser. */
-export const changes = { epoch: randomUUID(), rev: 1, at: new Map<string, number>() }
+export const changes = { epoch: randomUUID(), rev: 1, at: new Map<string, number>(), /** Told after each save. */ listeners: new Set<() => void>() }
 
 const put = sql.prepare('INSERT INTO records (tbl, id, json) VALUES (?, ?, ?) ON CONFLICT (tbl, id) DO UPDATE SET json = excluded.json'), del = sql.prepare('DELETE FROM records WHERE tbl = ? AND id = ?')
 function commit(tx: Tx) {
@@ -55,6 +55,7 @@ function commit(tx: Tx) {
   sql.exec('BEGIN IMMEDIATE')
   try { for (const { t, id } of touched) { const r = t.peek(id); if (r) put.run(t.name, id, JSON.stringify(r)); else del.run(t.name, id) } sql.exec('COMMIT') } catch (e) { sql.exec('ROLLBACK'); throw e }
   changes.rev++; for (const { t, id } of touched) changes.at.set(t.name + '/' + id, changes.rev)
+  for (const f of changes.listeners) f()
 }
 const tables = Object.fromEntries(TABLES.map(n => [n, new Table(n)])) as unknown as { [K in keyof Tables]: Table<Tables[K]> }
 export const db = {

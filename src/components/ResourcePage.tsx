@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useMemo, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Download, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button, Card, ConfirmDialog, EmptyState, FormRow, Input, KpiRow, Modal, PageHeader, Select, useToast } from './ui'
@@ -18,6 +18,7 @@ interface Props<T extends { id: string }> {
   noCreate?: boolean; onSaved?: (row: Record<string, any>, prev?: T) => void; /** Extra columns that only appear in the CSV file. */ csvExtra?: Record<string, (r: T) => unknown>; maskKeys?: string[]
 }
 const PAGE = 15
+const PlacePicker = lazy(() => import('@/features/map/PlacePicker'))
 const hum = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase())
 
 export function ResourcePage<T extends { id: string }>(p: Props<T>) {
@@ -90,7 +91,9 @@ export function ResourcePage<T extends { id: string }>(p: Props<T>) {
     </Card>
 
     <Modal open={!!form} onClose={() => setForm(null)} dirty={dirty} title={form?.prev ? `Edit ${p.noun.toLowerCase()}` : `Add ${p.noun.toLowerCase()}`} footer={<><Button variant="outline" onClick={() => setForm(null)}>Cancel</Button><Button variant="primary" loading={saving} onClick={save}>Save {p.noun.toLowerCase()}</Button></>}>
-      {form && fieldsFor(form.prev).map(f => <FormRow key={f.key} label={f.label + (f.required || f.type === 'number' ? ' *' : '')} error={form.errors[f.key]}>
+      {form && fieldsFor(form.prev).map(f => f.type === 'place' ? <div key={f.key} className="mb-3">
+        <FormRow label={f.label + (f.required ? ' *' : '')} error={form.errors[f.key]}><Input value={form.values[f.key] ?? ''} placeholder="Click the map, or paste a point such as 9.07650, 7.39860" onChange={e => setForm({ ...form, values: { ...form.values, [f.key]: e.target.value } })} /></FormRow>
+        <Suspense fallback={<div className="skeleton h-56" />}><PlacePicker value={form.values[f.key] ?? ''} onChange={v => setForm(x => x && { ...x, values: { ...x.values, [f.key]: v } })} /></Suspense></div> : <FormRow key={f.key} label={f.label + (f.required || f.type === 'number' ? ' *' : '')} error={form.errors[f.key]}>
         {f.type === 'bool' ? <Select value={form.values[f.key] ?? ''} onChange={e => setForm({ ...form, values: { ...form.values, [f.key]: e.target.value } })}><option value="">Select…</option><option value="true">{f.yesNo?.[0] ?? 'Yes'}</option><option value="false">{f.yesNo?.[1] ?? 'No'}</option></Select>
           : f.type === 'select' ? <Select value={form.values[f.key] ?? ''} onChange={e => setForm({ ...form, values: { ...form.values, [f.key]: e.target.value } })}><option value="">Select…</option>{f.options!.map(o => typeof o === 'string' ? <option key={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>)}</Select>
           : f.type === 'textarea' ? <textarea className="w-full rounded border border-line bg-panel p-2.5 min-h-[80px]" value={form.values[f.key] ?? ''} onChange={e => setForm({ ...form, values: { ...form.values, [f.key]: e.target.value } })} />

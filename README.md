@@ -10,6 +10,7 @@ Every vehicle, trip, person and figure in the app and in these pictures is made 
 - **Trips:** request, approve, load, dispatch and deliver. The person who requested a trip cannot approve it.
 - **Checks before dispatch:** papers, open safety faults, the driver's licence, and whether the vehicle can carry the product and quantity.
 - **Losses:** compares what was loaded with what was delivered, applies a tolerance for each product, and keeps normal variance apart from shortages.
+- **Live 3D map:** satellite and street views, 3D terrain and buildings, vehicles moving along real highways, and every new trip, theft report, incident or depot shown the moment it is saved.
 - **Theft, incidents, risks and corrective actions**, each with its own register.
 - **Vehicles, drivers, maintenance and document expiry**, with alerts for anything overdue.
 - **Reports** and CSV files that open correctly in Excel.
@@ -20,8 +21,10 @@ Every vehicle, trip, person and figure in the app and in these pictures is made 
 | Losses and shortages | Dispatch approvals |
 |---|---|
 | ![Shortage value, trend and causes](docs/screenshots/losses.png) | ![Trips waiting for approval](docs/screenshots/dispatch.png) |
-| **Operations map** | **Sign in** |
-| ![Depots, vehicles and theft reports on a map](docs/screenshots/map.png) | ![Sign-in page](docs/screenshots/sign-in.png) |
+| **Live map, whole country** | **Live map, street level** |
+| ![Nigeria in 3D with depots, vehicles on highways and theft by state](docs/screenshots/map.png) | ![3D buildings around the Lagos depot](docs/screenshots/map-street.png) |
+| **Following a vehicle** | **Sign in** |
+| ![A vehicle and its route to Owerri](docs/screenshots/map-vehicle.png) | ![Sign-in page](docs/screenshots/sign-in.png) |
 
 <img src="docs/screenshots/phone.png" alt="The dashboard on a phone" width="280">
 
@@ -44,6 +47,12 @@ While changing code, run `npm run dev:server` in one terminal and `npm run dev` 
 - It must be served over https. The sign-in cookie is refused otherwise.
 - A backup is written once a day to a `backups` folder beside the database, and 14 are kept. Copy that folder somewhere else too.
 - Locked out? Stop the server, run `node dist-server/main.js reset-link <email>` with the same `DATA_FILE`, and start it again.
+
+## The map
+- Vehicle positions are worked out from each trip's schedule and follow the highway. There is no GPS feed yet.
+- Backgrounds come from free services that need no key: satellite from EOX (Sentinel-2, 2016 to 2017, about 10 metres a pixel), streets and buildings from OpenFreeMap, and heights from the Terrain Tiles on AWS. A browser with the map open asks them for the area on screen. Records are never sent. If they cannot be reached, highways, borders and records still show.
+- Highways and borders are stored in `src/data/geo/` and come from OpenStreetMap. To allow another picture service, add it to `MAP` in `server/app.ts` and to `src/features/map/engine.ts`.
+- If a proxy sits in front of the server, it must not hold back `/api/live`. If it does, updates still arrive every 15 seconds.
 
 ## Architecture
 - `server/` holds the database, accounts and every rule about who may do what. `server/commands.ts` lists everything that can be changed.
@@ -68,9 +77,12 @@ It uses these packages, which keep their own licences:
 |---|---|
 | [@fontsource/overpass](https://www.npmjs.com/package/@fontsource/overpass) | OFL-1.1 |
 | [clsx](https://www.npmjs.com/package/clsx) | MIT |
+| [maplibre-gl](https://www.npmjs.com/package/maplibre-gl) | BSD-3-Clause |
 | [lucide-react](https://www.npmjs.com/package/lucide-react) | ISC |
 | [react](https://www.npmjs.com/package/react) | MIT |
 | [react-dom](https://www.npmjs.com/package/react-dom) | MIT |
 | [react-router-dom](https://www.npmjs.com/package/react-router-dom) | MIT |
 | [recharts](https://www.npmjs.com/package/recharts) | MIT |
 | [zod](https://www.npmjs.com/package/zod) | MIT |
+
+The map data in `src/data/geo/` and `server/sampleRoutes.json` is © OpenStreetMap contributors under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), not MIT.

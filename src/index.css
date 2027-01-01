@@ -21,3 +21,17 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { .no-print { display: none !important; } body { background: #fff; } h2, h3 { break-after: avoid; } }
 .skeleton { @apply animate-pulse bg-line rounded; }
+
+/* The map page is dark, so the records stand out from the ground. */
+@layer components { .map-box { @apply rounded border border-white/15 bg-[#131c1e]/90 backdrop-blur-sm; } }
+.map-page *:focus-visible { outline-color: rgb(var(--plate)); }
+.map-page .maplibregl-map { font: inherit; }
+.map-page .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { background-color: rgb(19 28 30 / .85); color: #fff; font-size: 11px; }
+.map-page .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib a { color: #fff; text-decoration: underline; }
+.map-page .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib-button { filter: invert(1); }
+@media (min-width: 1024px) { .map-wide .maplibregl-ctrl-bottom-right { right: 336px; } }
+.map-ring { width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgb(var(--plate)); box-shadow: 0 0 0 2px rgb(0 0 0 / .5); pointer-events: none; }
+.map-pulse { width: 26px; height: 26px; pointer-events: none; }
+.map-pulse::before, .map-pulse::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--tone); animation: map-pulse 1.8s ease-out infinite; }
+.map-pulse::after { animation-delay: .6s; }
+@keyframes map-pulse { from { transform: scale(.4); opacity: 1; } to { transform: scale(4); opacity: 0; } }

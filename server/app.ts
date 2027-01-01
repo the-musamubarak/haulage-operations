@@ -10,11 +10,14 @@ import { runCommand } from './commands'
 import { db } from './db'
 import { RuleError } from './errors'
 import { feed } from './feed'
+import { live } from './live'
 
 const gzip = promisify(gz)
 export interface Options { /** False only for plain http on your own computer. */ secure: boolean; /** True when a proxy in front sets X-Forwarded-For. */ trustProxy: boolean; dist: string }
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json' }
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json' }
+/** Where the map gets its pictures. Nothing else may be loaded from another site. The browser asks these for the area on screen; no records are sent. */
+const MAP = 'https://tiles.openfreemap.org https://tiles.maps.eox.at https://s3.amazonaws.com/elevation-tiles-prod/'
+const CSP = `default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ${MAP}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`
 
 async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
   if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) throw new RuleError('Send JSON.', 415)
@@ -51,6 +54,10 @@ export function createApp(o: Options) {
     if (path.startsWith('do/')) return { result: await runCommand(path.slice(3), x, me) ?? null }
     throw new RuleError('Not found.', 404)
   }
+  function listen(req: IncomingMessage, res: ServerResponse) {
+    const sid = (req.headers.cookie ?? '').split(/;\s*/).find(c => c.startsWith(NAME + '='))?.slice(NAME.length + 1); const ok = () => !!auth.whoIs(sid, false)
+    if (!ok()) throw new RuleError('Sign in first.', 401); live(res, ok)
+  }
   async function send(req: IncomingMessage, res: ServerResponse, status: number, type: string, data: Buffer | string) {
     let b = Buffer.from(data as string); res.setHeader('Content-Type', type)
     if (b.length > 1000 && !/png|woff/.test(type)) { res.setHeader('Vary', 'Accept-Encoding'); if (/\bgzip\b/.test(String(req.headers['accept-encoding']))) { b = await gzip(b); res.setHeader('Content-Encoding', 'gzip') } }
@@ -67,7 +74,7 @@ export function createApp(o: Options) {
     try {
       const url = new URL(req.url ?? '/', 'http://x'); if (!url.pathname.startsWith('/api/')) return await file(req, res, url)
       res.setHeader('Cache-Control', 'no-store')
-      try { await send(req, res, 200, 'application/json', JSON.stringify(await api(req, url, res))) } catch (e) {
+      try { if (url.pathname === '/api/live' && req.method === 'GET') return listen(req, res); await send(req, res, 200, 'application/json', JSON.stringify(await api(req, url, res))) } catch (e) {
         if (!(e instanceof RuleError)) console.error(new Date().toISOString(), req.method, url.pathname, e)
         const r = e instanceof RuleError ? e : new RuleError('Something went wrong on the server. Nothing was saved.', 500); await send(req, res, r.status, 'application/json', JSON.stringify({ error: r.message, fields: r.fields }))
       }

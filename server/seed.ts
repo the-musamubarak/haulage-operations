@@ -3,6 +3,7 @@ import type * as T from '@/domain/types'
 import { DAY, HOUR, haversineKm, iso, mulberry32 } from '@/lib/util'
 import { DEFAULT_SETTINGS, PRODUCTS, riskLevel } from '@/config/settings'
 
+import sampleRoutes from './sampleRoutes.json'
 import { PRESETS, type SeedPreset } from '@/config/presets'
 export const SEED_VERSION = 1
 
@@ -165,6 +166,8 @@ export function generate(P: SeedPreset) {
   }
 
   // ---- theft reports
+  /** A spot on the highway between the two, from 15 points a route (15% to 85% of the way). */
+  const onRoad = (from: string, to: string, f: number) => { const p = (sampleRoutes as Record<string, number[]>)[`${from}>${to}`]; const i = Math.round((f - 0.15) / 0.05) * 2; return { lat: p[i], lng: p[i + 1] } }
   const theft: T.TheftReport[] = []
   const delivered = trips.filter(t => t.status === 'Delivered')
   const nTheft = Math.round(delivered.length * 0.012)
@@ -178,7 +181,7 @@ export function generate(P: SeedPreset) {
     theft.push({
       ...base('thf-' + pad(i + 1, 4), occurred + 6 * HOUR), reportNo: 'FTR-' + pad(i + 1, 4), type: ty, vehicleId: t.vehicleId, driverId: t.driverId, tripId: t.id, depotId: t.depotId,
       product: t.product, state: ty === 'Depot loss' ? dep.state : t.destState, location: ty === 'Depot loss' ? dep.name : `Highway toward ${t.destCity}`,
-      lat: ty === 'Depot loss' ? dep.lat : dep.lat + (t.destLat - dep.lat) * f + (r() - 0.5) * 0.15, lng: ty === 'Depot loss' ? dep.lng : dep.lng + (t.destLng - dep.lng) * f + (r() - 0.5) * 0.15,
+      ...(ty === 'Depot loss' ? { lat: dep.lat, lng: dep.lng } : onRoad(dep.city, t.destCity, f)),
       estQty: qty, estValue: Math.round(qty * PRODUCTS[t.product].price), reportedAt: iso(occurred + 6 * HOUR), occurredAt: iso(occurred),
       sealIntact: !(ty === 'Seal tampering' || ty === 'Short delivery with broken seal' || chance(0.1)), policeReported: ty === 'Armed robbery / hijack' ? true : chance(0.35), status, reportedBy: pick(OWNERS),
     })

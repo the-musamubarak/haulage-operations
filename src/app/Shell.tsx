@@ -46,7 +46,7 @@ export function Shell() {
           {bell && <Card className="absolute right-0 top-10 w-[360px] max-w-[92vw] z-50"><div className="px-4 py-2 font-semibold border-b border-line">Urgent alerts</div><ul className="max-h-80 overflow-auto divide-y divide-line">{urgent.slice(0, 8).map(a => <li key={a.id}><Link to={a.link} onClick={() => { markRead(a.id); setBell(false) }} className="block px-4 py-2 hover:bg-brand-50"><div className="text-[13px] font-medium">{a.title}</div><div className="text-[12px] text-mute">{a.severity}: {a.type.toLowerCase()}</div></Link></li>)}{!urgent.length && <li className="px-4 py-4 text-mute">No unread critical or high alerts.</li>}</ul>
             <Link to="/notifications" onClick={() => setBell(false)} className="block px-4 py-2 border-t border-line text-brand-600 font-medium">View all notifications</Link></Card>}</div>
       </header>
-      <main className="p-4 lg:p-6 max-w-[1500px] w-full mx-auto" key={loc.pathname}><Outlet /></main>
+      <main className={loc.pathname === '/operations' ? 'w-full' : 'p-4 lg:p-6 max-w-[1500px] w-full mx-auto'} key={loc.pathname}><Outlet /></main>
     </div></div>
 }
 

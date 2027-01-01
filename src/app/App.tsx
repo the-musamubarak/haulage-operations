@@ -1,17 +1,18 @@
 import { HashRouter, Route, Routes, Navigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Shell, RequireModule } from './Shell'
 import { ChoosePassword, Offline, Setup, SignIn } from './SignIn'
 import { useAuth } from './auth'
 import { DataProvider } from '@/data/DataContext'
 import Dashboard from '@/features/Dashboard'
 import Loss from '@/features/Loss'
-import OpsMap from '@/features/OpsMap'
 import Reports from '@/features/Reports'
 import { AccountPage, NotificationsPage, SettingsPage, PlannedPage } from '@/features/Misc'
 import * as M from '@/features/modules'
 import type { ReactNode } from 'react'
 
+/** The map is large, so it is only loaded when someone opens it. */
+const OpsMap = lazy(() => import('@/features/OpsMap'))
 const R = (mod: string, el: ReactNode) => <RequireModule mod={mod}>{el}</RequireModule>
 const linkToken = () => /^#\/password\/([\w-]{20,})$/.exec(location.hash)?.[1] ?? ''
 /** Nothing is loaded from the server until someone has signed in. */
@@ -29,7 +30,7 @@ export function Gate() {
 export default function App() {
   return <HashRouter><Routes>
     <Route element={<Shell />}>
-      <Route index element={R('dashboard', <Dashboard />)} /><Route path="operations" element={R('operations', <OpsMap />)} />
+      <Route index element={R('dashboard', <Dashboard />)} /><Route path="operations" element={R('operations', <Suspense fallback={<div className="skeleton h-[60vh]" />}><OpsMap /></Suspense>)} />
       <Route path="fleet" element={R('fleet', <M.FleetPage />)} /><Route path="trips" element={R('trips', <M.TripsPage />)} /><Route path="dispatch" element={R('dispatch', <M.TripsPage dispatchQueue />)} />
       <Route path="depots" element={R('depots', <M.DepotsPage />)} /><Route path="deliveries" element={R('deliveries', <M.DeliveriesPage />)} />
       <Route path="loss" element={R('loss', <Loss />)} /><Route path="theft" element={R('theft', <M.TheftPage />)} /><Route path="risks" element={R('risks', <M.RisksPage />)} /><Route path="incidents" element={R('incidents', <M.IncidentsPage />)} />

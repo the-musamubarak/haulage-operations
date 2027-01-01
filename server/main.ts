@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { db, sql } from './db'
 import { seedIfEmpty } from './seed'
 import { createApp } from './app'
+import { endLive } from './live'
 import { announceSetup, createLink, tidy } from './auth'
 
 const env = process.env; const file = env.DATA_FILE
@@ -23,5 +24,5 @@ if (process.argv[2] === 'reset-link') {
   const daily = () => { try { tidy(); backup() } catch (e) { console.error('Backup failed', e) } }; daily(); setInterval(daily, 3_600_000).unref()
   const port = Number(env.PORT ?? 3000), secure = env.INSECURE_HTTP !== '1'
   const server = createApp({ secure, trustProxy: env.TRUST_PROXY === '1', dist: env.DIST ?? 'dist' }).listen(port, env.HOST ?? '127.0.0.1', () => { console.log(`Listening on port ${port}${secure ? '' : ' without https, for this computer only'}`); announceSetup() })
-  for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { server.close(() => { sql.close(); process.exit(0) }); server.closeIdleConnections(); setTimeout(() => process.exit(0), 5000).unref() })
+  for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { server.close(() => { sql.close(); process.exit(0) }); endLive(); server.closeIdleConnections(); setTimeout(() => process.exit(0), 5000).unref() })
 }

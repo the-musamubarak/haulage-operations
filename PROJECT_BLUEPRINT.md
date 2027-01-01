@@ -320,6 +320,13 @@ Unit and e2e tests, permission matrix tests, responsive pass (mobile/tablet), ac
 - Tankora was dropped because of existing users of the name (Tankora Energy Shipping and Storage, and the FuelNook Tankora! fuel app; tankora.com is also registered).
 - New mark: the same tanker barrel, with the gap now forming an L from the dipstick and the litre line. Logo files are `public/brand/litremark-*`.
 
+### Round 4: live 3D map (2027-01-01)
+- MapLibre GL with satellite, streets, 3D buildings and terrain, all from services that need no key. The security policy allows only those three sites.
+- Vehicles follow real highways (39,668 km of OpenStreetMap roads, routed in the browser) by their schedule. GPS trackers are the next step for true positions.
+- The server sends a signal when anything is saved (`/api/live`), so every open screen updates in a second or two. Checking every 15 seconds stays as a fallback.
+- Theft reports and incidents can carry an exact spot, and depots must. Click the map or paste a point from Google Maps. Without one, the map says the place is approximate.
+- Sharper satellite pictures need a paid provider with a key.
+
 **Next:** real data (an empty start and importing the company's own records), then hosting.
 
 ### Open decisions (need confirmation)
