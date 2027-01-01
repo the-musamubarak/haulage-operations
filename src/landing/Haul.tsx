@@ -9,7 +9,7 @@ const STEPS = [
   { from: 0, title: 'Loaded in Lagos', text: 'One person requests the trip and another approves it. Expired papers or an open brake fault stop it here.' },
   { from: .2, title: 'On the road to Abuja', text: 'The live map shows where each trip should be by now and marks the ones running late.' },
   { from: .72, title: 'Measured on arrival', text: 'What was delivered is entered beside what was loaded. Nobody can approve their own figures.' },
-  { from: .9, title: 'More than normal', text: `Up to ${ALLOWED} litres is normal for a load this size. This one goes under investigation, and the missing petrol is worth ₦${n(WORTH)}.` },
+  { from: .9, title: 'More than normal', text: `Up to ${ALLOWED} litres is normal for a load this size. This delivery waits for review until someone records a cause. The missing petrol is worth ₦${n(WORTH)}.` },
 ]
 const part = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)))
 const soft = (t: number) => t * t * (3 - 2 * t)
