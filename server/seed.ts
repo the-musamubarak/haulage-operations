@@ -40,9 +40,9 @@ const INC_CATS = ['Road traffic accident', 'Vehicle breakdown', 'Fuel leakage', 
 const OWNERS = ['Fleet Manager', 'Dispatch Officer', 'Operations Manager', 'HSSE Officer', 'Maintenance Officer', 'Finance Officer', 'HR Officer', 'Depot Manager']
 const DEPTS = ['Fleet', 'Dispatch', 'Operations', 'HSSE', 'Maintenance', 'Finance', 'HR', 'Depot management']
 
-/** Replaces the records with sample data. Accounts and real audit entries are kept, so nobody loses their sign-in. */
-export const resetAndSeed = (preset: SeedPreset = PRESETS[1], actor?: string) => db.transaction(async () => {
-  const data = generate(preset); const at = new Date().toISOString(); const people = await db.users.toArray(); const audit = (await db.audit.toArray()).filter(a => !a.isSample)
+/** Replaces the records with sample data. Accounts and real audit entries are kept, so nobody loses their sign-in, unless `wipe` is set, which only the demo does. */
+export const resetAndSeed = (preset: SeedPreset = PRESETS[1], actor?: string, wipe = false) => db.transaction(async () => {
+  const data = generate(preset); const at = new Date().toISOString(); const people = wipe ? [] : await db.users.toArray(); const audit = wipe ? [] : (await db.audit.toArray()).filter(a => !a.isSample)
   for (const t of db.tables) await t.clear()
   for (const [name, rows] of Object.entries(data)) await (db as any)[name].bulkAdd(name === 'users' ? [...people, ...data.users.filter(u => !people.some(p => p.id === u.id))] : rows)
   await db.audit.bulkAdd(audit)

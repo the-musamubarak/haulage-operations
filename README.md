@@ -41,6 +41,23 @@ Open http://localhost:3000. The first time, the terminal prints a setup code. En
 
 While changing code, run `npm run dev:server` in one terminal and `npm run dev` in another.
 
+## The demo
+A copy for people to try: the same code with made-up data and no passwords. Visitors pick administrator, operations manager or dispatch officer.
+
+```bash
+npm run build
+npm run demo
+```
+
+![The demo's first page, with three roles to choose from](docs/screenshots/demo.png)
+
+Open http://localhost:3001. To put it online, run a second server from this repository with `DEMO=1` and its own `DATA_FILE`.
+
+- Accounts, settings, passwords and the sample data button are switched off. `server/demo.ts` lists what visitors may do.
+- It starts fresh at 3 am, Lagos time. Until then visitors can see what others enter.
+- The demo will not open a database it did not make, and the real app will not open a demo database.
+- Each address may make 200 changes in 15 minutes, and the demo takes 3,000 a day. Behind a proxy, set `TRUST_PROXY=1`, or all visitors share one limit.
+
 ## Put it online
 - It needs one server that is always on, with a disk that is kept. Vercel does not offer that for this design.
 - Start it with `npm start`. Set `DATA_FILE` (where the database is kept), `PORT`, `HOST=0.0.0.0` if the host requires it, and `TRUST_PROXY=1` if the host puts a proxy in front.

@@ -36,7 +36,7 @@ export function NotificationsPage() {
 }
 
 export function SettingsPage() {
-  const d = useData(); const { canWrite, role } = useAuth(); const toast = useToast(); const w = canWrite('settings')
+  const d = useData(); const { canWrite, role, demo } = useAuth(); const toast = useToast(); const w = canWrite('settings')
   const [s, setS] = useState<AppSettings>(d.settings); const [preset, setPreset] = useState(PRESETS[1].key); const [confirm, setConfirm] = useState(false)
   const price = (i: number, x: Partial<AppSettings['prices'][number]>) => setS({ ...s, prices: s.prices.map((r, j) => (j === i ? { ...r, ...x } : r)) })
   const num = (v: string) => (v === '' ? 0 : Number(v))
@@ -58,7 +58,7 @@ export function SettingsPage() {
       <Card className="min-w-0"><CardHeader title="Sample data" sub="Replaces every record, for everyone. Use it while you are testing, never once real records are in." /><div className="px-4 pb-4">
         <FormRow label="Dataset size"><Select value={preset} disabled={!w} onChange={e => setPreset(e.target.value)}>{PRESETS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}</Select></FormRow>
         <Button variant="danger" disabled={!w} onClick={() => setConfirm(true)}>Replace everything with sample data</Button><p className="text-[12px] text-mute mt-2">All records and edits are removed. Accounts, passwords and the audit log are kept.</p></div></Card></div>
-    <div className="mt-4 flex gap-2 items-center"><Button variant="primary" disabled={!w} onClick={async () => { const e = settingsErrors(s); if (e.length) return toast('err', e.join('. ')); try { await saveSettings(s); toast('ok', 'Settings saved') } catch (x) { toast('err', (x as Error).message) } }}>Save settings</Button>{!w && <span className="text-mute">Your role ({ROLES[role!].label}) can view but not change settings.</span>}</div>
+    <div className="mt-4 flex gap-2 items-center"><Button variant="primary" disabled={!w} onClick={async () => { const e = settingsErrors(s); if (e.length) return toast('err', e.join('. ')); try { await saveSettings(s); toast('ok', 'Settings saved') } catch (x) { toast('err', (x as Error).message) } }}>Save settings</Button>{!w && <span className="text-mute">{demo ? 'Settings cannot be changed in the demo.' : <>Your role ({ROLES[role!].label}) can view but not change settings.</>}</span>}</div>
     <ConfirmDialog open={confirm} danger title="Replace every record?" confirmLabel="Replace everything" onClose={() => setConfirm(false)} message={<p>Every record, including those other people entered, is replaced by made-up sample data. This cannot be undone. Accounts and the audit log are kept.</p>}
       onConfirm={async () => { try { await resetData(preset); setS(DEFAULT_SETTINGS); toast('ok', 'Sample data loaded') } catch (e) { toast('err', (e as Error).message) } setConfirm(false) }} /></div>
 }
@@ -76,7 +76,7 @@ export function PlannedPage({ id }: { id: string }) {
 }
 
 export function AccountPage() {
-  const { user, role } = useAuth(); const toast = useToast()
-  return <div><PageHeader crumbs={['System']} title="Your account" desc={`${user!.name}, ${ROLES[role!].label}. You sign in with ${user!.email}. An administrator can change these.`} />
-    <Card className="max-w-md"><CardHeader title="Change your password" sub="Signs you out on every other device." /><div className="px-4 pb-4"><ChangePassword onDone={() => toast('ok', 'Password changed')} /></div></Card></div>
+  const { user, role, demo } = useAuth(); const toast = useToast()
+  return <div><PageHeader crumbs={['System']} title="Your account" desc={`${user!.name}, ${ROLES[role!].label}. ${demo ? 'This account is shared by everyone who tries the demo, so it has no password.' : `You sign in with ${user!.email}. An administrator can change these.`}`} />
+    {!demo && <Card className="max-w-md"><CardHeader title="Change your password" sub="Signs you out on every other device." /><div className="px-4 pb-4"><ChangePassword onDone={() => toast('ok', 'Password changed')} /></div></Card>}</div>
 }

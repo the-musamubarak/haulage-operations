@@ -1,7 +1,7 @@
 import { HashRouter, Route, Routes, Navigate } from 'react-router-dom'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Shell, RequireModule } from './Shell'
-import { ChoosePassword, Offline, Setup, SignIn } from './SignIn'
+import { ChoosePassword, Offline, Setup, SignIn, TryDemo } from './SignIn'
 import { useAuth } from './auth'
 import { DataProvider } from '@/data/DataContext'
 import Dashboard from '@/features/Dashboard'
@@ -17,14 +17,14 @@ const R = (mod: string, el: ReactNode) => <RequireModule mod={mod}>{el}</Require
 const linkToken = () => /^#\/password\/([\w-]{20,})$/.exec(location.hash)?.[1] ?? ''
 /** Nothing is loaded from the server until someone has signed in. */
 export function Gate() {
-  const { state, userId } = useAuth(); const [token, setToken] = useState(linkToken)
+  const { state, userId, demo } = useAuth(); const [token, setToken] = useState(linkToken)
   useEffect(() => { const f = () => setToken(linkToken()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [])
   // Leaves no used link in the address bar or the history.
-  if (token) return <ChoosePassword key={token} token={token} done={() => { history.replaceState(null, '', '#/'); setToken('') }} />
+  if (token && !demo) return <ChoosePassword key={token} token={token} done={() => { history.replaceState(null, '', '#/'); setToken('') }} />
   if (state === 'loading') return null
   if (state === 'offline') return <Offline />
   if (state === 'setup') return <Setup />
-  if (state === 'out') return <SignIn />
+  if (state === 'out') return demo ? <TryDemo /> : <SignIn />
   return <DataProvider key={userId}><App /></DataProvider>
 }
 export default function App() {

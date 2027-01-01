@@ -24,7 +24,7 @@ export const needsSetup = () => !sql.prepare('SELECT 1 FROM credentials LIMIT 1'
 
 /** Failed tries per key. Counted before the password is checked, so a burst of requests cannot slip past the limit. */
 const tries = new Map<string, { n: number; until: number }>()
-function limit(keys: [string, number, number][]) {
+export function limit(keys: [string, number, number][]) {
   const now = Date.now(); if (tries.size > 10_000) for (const [k, v] of tries) if (v.until < now) tries.delete(k)
   const live = keys.map(([k, max, ms]) => { let t = tries.get(k); if (!t || t.until < now) tries.set(k, t = { n: 0, until: now + ms }); return { t, max } })
   const full = live.filter(l => l.t.n >= l.max); if (full.length) { const m = Math.ceil((Math.max(...full.map(l => l.t.until)) - now) / MIN); throw new RuleError(`Too many tries. Wait ${m} minute${m === 1 ? '' : 's'} and try again.`, 429) }
@@ -33,7 +33,7 @@ function limit(keys: [string, number, number][]) {
 }
 export const forgetTries = () => tries.clear()
 
-function startSession(userId: string) { const t = token(), now = Date.now(); sql.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?)').run(sha(t), userId, now, now); return t }
+export function startSession(userId: string) { const t = token(), now = Date.now(); sql.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?)').run(sha(t), userId, now, now); return t }
 export const endSessions = (userId: string, except = '') => sql.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?').run(userId, except ? sha(except) : '')
 /** Who a cookie belongs to. The account is read every time, so a disabled person is out at once. `active` keeps the session alive. */
 export function whoIs(t: string | undefined, active: boolean): AppUser | null {

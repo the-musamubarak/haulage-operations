@@ -3,6 +3,7 @@ import { useAuth } from './auth'
 import { Button, FormRow, Input } from '@/components/ui'
 import { Logo, LogoMark } from '@/components/Logo'
 import { ApiError, request } from '@/data/api'
+import { DEMO_ROLES } from '@/domain/demo'
 import { MIN_PASSWORD, passwordProblem } from '@/domain/password'
 
 function Frame({ title, intro, children }: { title: string; intro?: ReactNode; children?: ReactNode }) {
@@ -36,6 +37,15 @@ export function SignIn() {
     <form onSubmit={f.submit} noValidate className="mt-6"><FormRow label="Email" error={f.fields.email}><Input aria-label="Email" type="email" autoComplete="username" autoFocus value={email} onChange={e => setEmail(e.target.value)} /></FormRow>
       <FormRow label="Password" error={f.fields.password}><Password label="Password" auto="current-password" value={pw} onChange={setPw} /></FormRow><Problem>{f.error}</Problem><Button type="submit" variant="primary" className="w-full justify-center" loading={f.busy}>Sign in</Button></form>
     <p className="mt-6 text-[13px] text-mute">Forgotten your password, or new here? Ask an administrator for a password link.</p></Frame>
+}
+/** The demo's first page. Each choice signs the visitor in with no password. */
+export function TryDemo() {
+  const { enter, notice } = useAuth(); const [busy, setBusy] = useState(''); const [error, setError] = useState('')
+  const go = async (role: string) => { if (busy) return; setBusy(role); setError(''); try { await enter('try', { role }) } catch (e) { setError((e as Error).message); setBusy('') } }
+  return <Frame title="Try the demo" intro={notice || 'No password needed. Pick a job and look around.'}>
+    <div className="mt-6 space-y-3">{DEMO_ROLES.map((r, i) => <button key={r.role} disabled={!!busy} onClick={() => go(r.role)} className={'block w-full text-left rounded border-[1.5px] border-ink px-4 py-3 disabled:opacity-60 ' + (i ? 'hover:bg-brand-50' : 'bg-plate hover:brightness-95')}><b className="block font-semibold">{busy === r.role ? 'Opening…' : r.label}</b><span className="block text-[13px] mt-0.5">{r.about}</span></button>)}</div>
+    <div className="mt-3"><Problem>{error}</Problem></div>
+    <p className="mt-4 text-[13px] text-mute">Every vehicle, trip and person here is made up. Other visitors can see what you enter, so leave out real names and details. Everything starts fresh at 3 am, Lagos time.</p></Frame>
 }
 export function Setup() {
   const { enter } = useAuth(); const [x, setX] = useState({ code: '', name: '', email: '', password: '', again: '' }); const set = (k: keyof typeof x) => (e: { target: { value: string } }) => setX({ ...x, [k]: e.target.value })

@@ -18,7 +18,7 @@ afterAll(() => s.close()); beforeEach(() => { forgetTries(); vi.useRealTimers() 
 
 describe('first administrator', () => {
   it('needs the code from the server log, a good password, and works once', async () => {
-    expect((await admin.call('me')).body).toEqual({ user: null, setup: true })
+    expect((await admin.call('me')).body).toEqual({ user: null, setup: true, demo: false })
     expect((await admin.call('setup', { ...BOSS, code: '0000-0000-0000' })).body.fields.code).toBeTruthy()
     expect((await admin.call('setup', { ...BOSS, code: setupCodeForTests(), password: 'halima-halima-1' })).body.fields.password).toMatch(/name/)
     // The same person twice: either request may win, and the tests below sign in as them.

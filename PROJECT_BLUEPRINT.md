@@ -327,6 +327,11 @@ Unit and e2e tests, permission matrix tests, responsive pass (mobile/tablet), ac
 - Theft reports and incidents can carry an exact spot, and depots must. Click the map or paste a point from Google Maps. Without one, the map says the place is approximate.
 - Sharper satellite pictures need a paid provider with a key.
 
+### Round 5: demo mode (2027-01-01)
+- One repository, run twice. `DEMO=1` turns the demo on, with its own database, which starts fresh each night.
+- Three roles without passwords, because nobody may approve their own work. Accounts, settings and passwords cannot be changed.
+- The demo and the real app refuse each other's database at start-up.
+
 **Next:** real data (an empty start and importing the company's own records), then hosting.
 
 ### Open decisions (need confirmation)

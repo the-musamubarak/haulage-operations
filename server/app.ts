@@ -8,20 +8,21 @@ import { z } from 'zod'
 import * as auth from './auth'
 import { runCommand } from './commands'
 import { db } from './db'
+import { DEMO_BODY, checkDemo, tryAs } from './demo'
 import { RuleError } from './errors'
 import { feed } from './feed'
 import { live } from './live'
 
 const gzip = promisify(gz)
-export interface Options { /** False only for plain http on your own computer. */ secure: boolean; /** True when a proxy in front sets X-Forwarded-For. */ trustProxy: boolean; dist: string }
+export interface Options { /** False only for plain http on your own computer. */ secure: boolean; /** True when a proxy in front sets X-Forwarded-For. */ trustProxy: boolean; dist: string; /** Lets anyone in, with made-up data. main.ts checks the database first. */ demo?: boolean }
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json' }
 /** Where the map gets its pictures. Nothing else may be loaded from another site. The browser asks these for the area on screen; no records are sent. */
 const MAP = 'https://tiles.openfreemap.org https://tiles.maps.eox.at https://s3.amazonaws.com/elevation-tiles-prod/'
 const CSP = `default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ${MAP}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`
 
-async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
+async function body(req: IncomingMessage, most = 200_000): Promise<Record<string, unknown>> {
   if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) throw new RuleError('Send JSON.', 415)
-  const parts: Buffer[] = []; let n = 0; for await (const c of req) { n += c.length; if (n > 200_000) throw new RuleError('That is too large.', 413); parts.push(c) }
+  const parts: Buffer[] = []; let n = 0; for await (const c of req) { n += c.length; if (n > most) throw new RuleError('That is too large.', 413); parts.push(c) }
   try { const x = JSON.parse(Buffer.concat(parts).toString()); if (x && typeof x === 'object' && !Array.isArray(x)) return x } catch { /* reported below */ } throw new RuleError('Send JSON.')
 }
 const parse = <S extends z.ZodTypeAny>(s: S, x: unknown): z.infer<S> => { const r = s.safeParse(x); if (!r.success) throw new RuleError('Fill in every field.'); return r.data }
@@ -35,7 +36,7 @@ export function createApp(o: Options) {
     const sid = (req.headers.cookie ?? '').split(/;\s*/).find(c => c.startsWith(NAME + '='))?.slice(NAME.length + 1); const path = url.pathname.slice(5)
     const me = auth.whoIs(sid, req.method === 'POST' || url.searchParams.get('active') === '1'); const enter = (t: string) => { if (sid) auth.signOut(sid); res.setHeader('Set-Cookie', cookie(t)); const u = auth.whoIs(t, false)!; return { user: u } }
     if (req.method === 'GET') {
-      if (path === 'me') return { user: me, setup: auth.needsSetup() }
+      if (path === 'me') return { user: me, setup: !o.demo && auth.needsSetup(), demo: !!o.demo }
       if (path === 'data') { if (!me) throw new RuleError('Sign in first.', 401); return db.transaction(() => feed(me, url.searchParams.get('epoch'), Number(url.searchParams.get('since')))) }
       throw new RuleError('Not found.', 404)
     }
@@ -43,7 +44,12 @@ export function createApp(o: Options) {
     // Only our own pages may make changes. This backs up the SameSite cookie.
     const site = req.headers['sec-fetch-site'], origin = req.headers.origin
     if ((site && site !== 'same-origin' && site !== 'none') || (origin && (!URL.canParse(origin) || new URL(origin).host !== req.headers.host))) throw new RuleError('This request came from another site.', 403)
-    const x = await body(req)
+    const x = await body(req, o.demo ? DEMO_BODY : undefined)
+    if (o.demo) {
+      if (path === 'try') return enter(await tryAs(parse(z.object({ role: str }), x).role, ip))
+      // No passwords, links or setup exist in the demo.
+      if (path !== 'sign-out' && !path.startsWith('do/')) throw new RuleError('This is switched off in the demo.', 403)
+    }
     if (path === 'sign-in') { const p = parse(z.object({ email: str, password: str }), x); return enter(await auth.signIn(p.email, p.password, ip)) }
     if (path === 'setup') return enter(await auth.setup(parse(z.object({ code: str, name: z.string().max(100), email: z.string().max(200), password: z.string().max(300) }), x), ip))
     if (path === 'link') { const u = auth.readLink(parse(z.object({ token: str }), x).token, ip); return { name: u.name, email: u.email } }
@@ -51,6 +57,7 @@ export function createApp(o: Options) {
     if (path === 'sign-out') { if (sid) auth.signOut(sid); res.setHeader('Set-Cookie', cookie('', true)); return {} }
     if (!me) throw new RuleError('Your session has ended. Sign in again.', 401)
     if (path === 'password') { const p = parse(z.object({ old: str, password: str }), x); await auth.changePassword(me, sid!, p.old, p.password); return {} }
+    if (o.demo) await checkDemo(path.slice(3), x.table, ip)
     if (path.startsWith('do/')) return { result: await runCommand(path.slice(3), x, me) ?? null }
     throw new RuleError('Not found.', 404)
   }

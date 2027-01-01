@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build && vite build --ssr server/main.ts --outDir dist-server",
     "start": "node dist-server/main.js",
     "start:local": "node --env-file=local.env dist-server/main.js",
+    "demo": "node --env-file=demo.env dist-server/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "dev:server": "tsx watch --env-file=local.env server/main.ts"
