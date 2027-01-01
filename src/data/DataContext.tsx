@@ -42,7 +42,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const quiet = () => { if (!document.hidden) sync().catch(e => { if (!off) setErr((e as Error).message) }) }; const use = () => { used = true }
     // The server says when something was saved. The regular check stays, for networks that block this.
     let line: EventSource | null = null
-    const listen = () => { if (document.hidden) { line?.close(); line = null; setLive(false) } else if ((!line || line.readyState === 2) && typeof EventSource !== 'undefined') { line = new EventSource('/api/live'); line.onmessage = e => { setLive(true); if (Number(e.data) !== rev || !epoch) quiet() }; line.onerror = () => setLive(false) } }
+    const listen = () => { if (import.meta.env.MODE === 'demo') setLive(true); else if (document.hidden) { line?.close(); line = null; setLive(false) } else if ((!line || line.readyState === 2) && typeof EventSource !== 'undefined') { line = new EventSource('/api/live'); line.onmessage = e => { setLive(true); if (Number(e.data) !== rev || !epoch) quiet() }; line.onerror = () => setLive(false) } }
     setRefresh(sync); quiet(); listen(); document.addEventListener('visibilitychange', listen); const again15 = setInterval(listen, EVERY); const i = setInterval(quiet, EVERY); document.addEventListener('visibilitychange', quiet); window.addEventListener('pointerdown', use); window.addEventListener('keydown', use)
     return () => { off = true; line?.close(); clearInterval(again15); document.removeEventListener('visibilitychange', listen); clearInterval(i); setRefresh(async () => {}); document.removeEventListener('visibilitychange', quiet); window.removeEventListener('pointerdown', use); window.removeEventListener('keydown', use) }
   }, [])

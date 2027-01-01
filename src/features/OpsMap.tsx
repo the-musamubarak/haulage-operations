@@ -6,6 +6,7 @@ import { CITY_LIST } from '@/data/geo'
 import { along, measure, type Pt, type Route, type Router } from '@/lib/roads'
 import { fmtDateTime, fmtNaira } from '@/lib/util'
 import { COUNTRY, TONE, column, loadRoads, makeMap, path, point, setBase, setData, show } from './map/engine'
+import { useAuth } from '@/app/auth'
 import { changesBetween, type Change, type Kind } from './map/activity'
 
 const DAYS = 86_400_000, THEFT_DAYS = 120, INCIDENT_DAYS = 60
@@ -28,11 +29,15 @@ const incidentPoint = (d: Data, i: Data['incidents'][number]): Pt | null => { if
   // Without an exact spot it is drawn in a ring around its depot, always in the same place.
   let h = 0; for (const c of i.id) h = (h * 31 + c.charCodeAt(0)) | 0; const a = (Math.abs(h) % 360) * Math.PI / 180, r = 0.06 + (Math.abs(h >> 9) % 10) / 110; return [p.lng + r * Math.cos(a), p.lat + r * Math.sin(a)] }
 
+/** What this person last saw here, so coming back to the map shows what has changed since. */
+let seen: { who: string; d: Data; news: Change[] } | null = null
+
 export default function OpsMap() {
+  const { userId } = useAuth(); const last = useRef(seen?.who === userId ? seen : null).current
   const d = useData(), live = useLive(); const box = useRef<HTMLDivElement>(null), frame = useRef<HTMLDivElement>(null), gl = useRef<GlMap | null>(null)
   const [ready, setReady] = useState(false), [broken, setBroken] = useState(''), [thin, setThin] = useState(false), [router, setRouter] = useState<Router | null>(null)
   const [on, setOn] = useState<Record<Layer, boolean>>({ vehicles: true, theft: true, incidents: false, depots: true, towers: true }), [photo, setPhoto] = useState(true), [tilt, setTilt] = useState(true)
-  const [sel, setSel] = useState<Sel>(null), [follow, setFollow] = useState(false), [jump, setJump] = useState(true), [news, setNews] = useState<Change[]>([]), [q, setQ] = useState(''), [zoom, setZoom] = useState(5)
+  const [sel, setSel] = useState<Sel>(null), [follow, setFollow] = useState(false), [jump, setJump] = useState(true), [news, setNews] = useState<Change[]>(last?.news ?? []), [q, setQ] = useState(''), [zoom, setZoom] = useState(5)
   const [now, setNow] = useState(Date.now()); useEffect(() => { const i = setInterval(() => { if (!document.hidden) setNow(Date.now()) }, 1000); return () => clearInterval(i) }, [])
 
   const cars = useMemo(() => moving(d, router, now), [d, router, now])
@@ -90,15 +95,16 @@ export default function OpsMap() {
   const open = (s: NonNullable<Sel>, close?: number) => { setSel(s); setFollow(false); const at = where(s); if (at) fly(at, close) }
 
   // Live: compare each new copy of the records with the one before it.
-  const before = useRef<Data>(d)
+  const before = useRef<Data>(last?.d ?? d)
+  useEffect(() => { seen = { who: userId, d: before.current, news } })
   useEffect(() => {
-    if (before.current === d) return
+    if (before.current === d || !(ready || broken)) return
     const c = changesBetween(before.current, d); before.current = d; if (!c.length) return
     if (c.length > 25) return setNews([])
     setNews(n => [...c, ...n].slice(0, 30)); for (const x of c) { const at = where(x); if (at) pulse(at, x.tone) }
     const first = c.find(x => x.kind === 'theft' || x.kind === 'incident') ?? c[0]; if (x(first.kind)) setOn(o => ({ ...o, [x(first.kind)!]: true })); const at = where(first); if (jump && !follow && at) { setSel({ kind: first.kind, id: first.id }); fly(at, 8.5) }
     function x(k: Kind): Layer | null { return ({ vehicle: 'vehicles', theft: 'theft', incident: 'incidents', depot: 'depots' } as const)[k] }
-  }, [d])
+  }, [d, ready, broken])
 
   const hits = useMemo(() => { const s = q.trim().toLowerCase(); if (s.length < 2) return []; const has = (...x: (string | undefined)[]) => x.some(v => v?.toLowerCase().includes(s))
     return [...cars.filter(c => has(d.lookup.vehicle(c.t.vehicleId), c.t.tripNo, c.t.destCity, d.vehicles.find(v => v.id === c.t.vehicleId)?.plate)).map(c => ({ kind: 'vehicle' as const, id: c.t.id, name: d.lookup.vehicle(c.t.vehicleId), sub: `${c.t.tripNo} to ${c.t.destCity}` })),

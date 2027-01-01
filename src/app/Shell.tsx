@@ -36,7 +36,7 @@ export function Shell() {
       <Link to="/" className="block px-4 pt-5 pb-2"><Logo size={34} sub="Operations Intelligence" /></Link>{nav}</aside>
     {open && <div className="fixed inset-0 z-30 bg-ink/40 lg:hidden" onClick={() => setOpen(false)} />}
     <div className="flex-1 min-w-0 flex flex-col">
-      {demo ? <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print flex flex-wrap items-center gap-x-4"><span>Demo with made-up data. Other visitors can see what you enter, so leave out real details.</span><button className="underline underline-offset-2 font-semibold" onClick={leave}>Switch role</button></div> : sample && <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print">Sample data. The vehicles, trips and people shown here are made up.</div>}
+      {demo ? <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print flex flex-wrap items-center gap-x-4"><span>Demo with made-up data. {demo === 'own' ? 'This copy is yours alone. Reloading the page starts it fresh.' : 'Other visitors can see what you enter, so leave out real details.'}</span><button className="underline underline-offset-2 font-semibold" onClick={leave}>Switch role</button></div> : sample && <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print">Sample data. The vehicles, trips and people shown here are made up.</div>}
       <header className="sticky top-0 z-20 bg-panel border-b border-line px-4 h-12 flex items-center gap-3 no-print">
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></Button>
         <Link to="/" className="lg:hidden" aria-label={`${BRAND.short} dashboard`}><LogoMark size={26} /></Link>

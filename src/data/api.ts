@@ -10,6 +10,11 @@ export const setSignedOut = (f: () => void) => { onSignedOut = f }
 export const setRefresh = (f: () => Promise<unknown>) => { refresh = f }
 
 export async function request<R = any>(path: string, body?: unknown): Promise<R> {
+  // Left out of every other build.
+  if (import.meta.env.MODE === 'demo') {
+    const { handle } = await import('@/demo/backend')
+    try { return await handle(path, body) } catch (e) { const x = e as Partial<ApiError>; if (!x.status) console.error(e); if (x.status === 401) onSignedOut(); throw new ApiError(x.status ? x.message! : 'Something went wrong in the demo. Reload the page to start again.', x.status ?? 500, x.fields) }
+  }
   let r: Response
   try { r = await fetch('/api/' + path, body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) } catch { throw new ApiError('Cannot reach the server. Check your connection and try again.', 0) }
   const x = await r.json().catch(() => null)

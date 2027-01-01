@@ -15,7 +15,7 @@ beforeAll(async () => { expect(wrongDatabase(true)).toBeUndefined(); expect(awai
 afterAll(() => s.close()); beforeEach(() => forgetTries())
 
 it('lets visitors in without a password, only as the roles on offer', async () => {
-  expect((await s.browser().call('me')).body).toEqual({ user: null, setup: false, demo: true })
+  expect((await s.browser().call('me')).body).toEqual({ user: null, setup: false, demo: 'shared' })
   for (const r of ['superadmin', 'ops', 'dispatch']) await as(r)
   for (const r of ['hr', 'finance', '', 'constructor']) expect((await s.browser().call('try', { role: r })).status).toBe(400)
   expect((await s.browser().call('data')).status).toBe(401); expect((await s.browser().call('try', { role: 'ops' }, { Origin: 'https://evil.example' })).status).toBe(403)

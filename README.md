@@ -44,14 +44,18 @@ While changing code, run `npm run dev:server` in one terminal and `npm run dev` 
 ## The demo
 A copy for people to try: the same code with made-up data and no passwords. Visitors pick administrator, operations manager or dispatch officer.
 
+![The demo's first page, with three roles to choose from](docs/screenshots/demo.png)
+
+**In the browser, for a website or portfolio.** `npm run build:demo` makes plain files in `dist-demo`. They run the server's own rules (`server/commands.ts`) inside the visitor's browser, so there is no server to wait for or pay for. Each visitor gets a private copy that starts fresh when the page is reloaded. To put it on [Vercel](https://vercel.com/new), import this repository. `vercel.json` holds the settings.
+
+**On a server, shared by everyone.** This shows two people working together and keeps changes until the next morning.
+
 ```bash
 npm run build
 npm run demo
 ```
 
-![The demo's first page, with three roles to choose from](docs/screenshots/demo.png)
-
-Open http://localhost:3001. To put it online for free, open [Render](https://render.com), choose New > Blueprint and pick this repository. `render.yaml` holds the settings. The free plan sleeps after 15 minutes without visitors and then starts again with fresh sample data. Any other host works too: run this repository with `DEMO=1` and its own `DATA_FILE`.
+Open http://localhost:3001. To put it online, run this repository with `DEMO=1` and its own `DATA_FILE`.
 
 - Accounts, settings, passwords and the sample data button are switched off. `server/demo.ts` lists what visitors may do.
 - It starts fresh at 3 am, Lagos time. Until then visitors can see what others enter.
@@ -59,7 +63,7 @@ Open http://localhost:3001. To put it online for free, open [Render](https://ren
 - Each address may make 200 changes in 15 minutes, and the demo takes 3,000 a day. Behind a proxy, set `TRUST_PROXY=1`, or all visitors share one limit.
 
 ## Put it online
-- It needs one server that is always on, with a disk that is kept. Vercel does not offer that for this design.
+- It needs one server that is always on, with a disk that is kept. Vercel does not offer that for this design, so it only suits the browser demo.
 - Start it with `npm start`. Set `DATA_FILE` (where the database is kept), `PORT`, `HOST=0.0.0.0` if the host requires it, and `TRUST_PROXY=1` if the host puts a proxy in front.
 - It must be served over https. The sign-in cookie is refused otherwise.
 - A backup is written once a day to a `backups` folder beside the database, and 14 are kept. Copy that folder somewhere else too.

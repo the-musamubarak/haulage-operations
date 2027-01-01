@@ -77,6 +77,6 @@ export function PlannedPage({ id }: { id: string }) {
 
 export function AccountPage() {
   const { user, role, demo } = useAuth(); const toast = useToast()
-  return <div><PageHeader crumbs={['System']} title="Your account" desc={`${user!.name}, ${ROLES[role!].label}. ${demo ? 'This account is shared by everyone who tries the demo, so it has no password.' : `You sign in with ${user!.email}. An administrator can change these.`}`} />
+  return <div><PageHeader crumbs={['System']} title="Your account" desc={`${user!.name}, ${ROLES[role!].label}. ${demo ? 'It is a demo account, so it has no password.' : `You sign in with ${user!.email}. An administrator can change these.`}`} />
     {!demo && <Card className="max-w-md"><CardHeader title="Change your password" sub="Signs you out on every other device." /><div className="px-4 pb-4"><ChangePassword onDone={() => toast('ok', 'Password changed')} /></div></Card>}</div>
 }

@@ -36,7 +36,7 @@ export function createApp(o: Options) {
     const sid = (req.headers.cookie ?? '').split(/;\s*/).find(c => c.startsWith(NAME + '='))?.slice(NAME.length + 1); const path = url.pathname.slice(5)
     const me = auth.whoIs(sid, req.method === 'POST' || url.searchParams.get('active') === '1'); const enter = (t: string) => { if (sid) auth.signOut(sid); res.setHeader('Set-Cookie', cookie(t)); const u = auth.whoIs(t, false)!; return { user: u } }
     if (req.method === 'GET') {
-      if (path === 'me') return { user: me, setup: !o.demo && auth.needsSetup(), demo: !!o.demo }
+      if (path === 'me') return { user: me, setup: !o.demo && auth.needsSetup(), demo: o.demo ? 'shared' : false }
       if (path === 'data') { if (!me) throw new RuleError('Sign in first.', 401); return db.transaction(() => feed(me, url.searchParams.get('epoch'), Number(url.searchParams.get('since')))) }
       throw new RuleError('Not found.', 404)
     }
