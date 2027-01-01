@@ -1,8 +1,29 @@
-# Tankora Operations Intelligence (DEMO)
+# Tankora Operations Intelligence
 
-Operations, risk and performance monitoring platform for a Nigerian petroleum haulage company.
-**All data is generated sample data. Nothing is connected to live systems.**
-Everyone signs in with their own email and password. Records live on a server and are shared. The person who requested or changed a trip cannot approve it, and whoever recorded a delivery cannot approve its shortage.
+An operations app for petroleum haulage companies in Nigeria. It follows every vehicle, trip and load, shows where product goes missing, and lists what needs a decision today.
+
+![Dashboard with the fleet by status and the problems that need attention](docs/screenshots/dashboard.png)
+
+Tankora is a working title. Every vehicle, trip, person and figure in the app and in these pictures is made up.
+
+## What it does
+- **Trips:** request, approve, load, dispatch and deliver. The person who requested a trip cannot approve it.
+- **Checks before dispatch:** papers, open safety faults, the driver's licence, and whether the vehicle can carry the product and quantity.
+- **Losses:** compares what was loaded with what was delivered, applies a tolerance for each product, and keeps normal variance apart from shortages.
+- **Theft, incidents, risks and corrective actions**, each with its own register.
+- **Vehicles, drivers, maintenance and document expiry**, with alerts for anything overdue.
+- **Reports** and CSV files that open correctly in Excel.
+- **Accounts:** a password for each person, 11 roles, and an audit log of every change.
+
+## Screenshots
+
+| Losses and shortages | Dispatch approvals |
+|---|---|
+| ![Shortage value, trend and causes](docs/screenshots/losses.png) | ![Trips waiting for approval](docs/screenshots/dispatch.png) |
+| **Operations map** | **Sign in** |
+| ![Depots, vehicles and theft reports on a map](docs/screenshots/map.png) | ![Sign-in page](docs/screenshots/sign-in.png) |
+
+<img src="docs/screenshots/phone.png" alt="The dashboard on a phone" width="280">
 
 ## Run
 Needs Node 22.13 or later.
@@ -34,4 +55,22 @@ Logo files are in `public/brand/`. Colours are tokens in `src/index.css`; the ty
 The mark is a tanker barrel seen from behind: the T is the product surface and the dipstick that measures it.
 
 ## Status
-See PROJECT_BLUEPRINT.md section 7.
+Working, with sample data. It cannot yet start empty or import a company's own records. Two-step sign-in and sending links by email are not built. [PROJECT_BLUEPRINT.md](PROJECT_BLUEPRINT.md), section 7, has the full history and what comes next.
+
+Run the tests with `npm test`.
+
+## Licence
+[MIT](LICENSE). You may use, change and sell this code if you keep the copyright notice. It comes without a warranty.
+
+It uses these packages, which keep their own licences:
+
+| Package | Licence |
+|---|---|
+| [@fontsource/overpass](https://www.npmjs.com/package/@fontsource/overpass) | OFL-1.1 |
+| [clsx](https://www.npmjs.com/package/clsx) | MIT |
+| [lucide-react](https://www.npmjs.com/package/lucide-react) | ISC |
+| [react](https://www.npmjs.com/package/react) | MIT |
+| [react-dom](https://www.npmjs.com/package/react-dom) | MIT |
+| [react-router-dom](https://www.npmjs.com/package/react-router-dom) | MIT |
+| [recharts](https://www.npmjs.com/package/recharts) | MIT |
+| [zod](https://www.npmjs.com/package/zod) | MIT |
