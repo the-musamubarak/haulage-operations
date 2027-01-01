@@ -1,6 +1,6 @@
 import type { ProductCode, Severity } from '@/domain/types'
 
-/** Defaults are PLACEHOLDERS pending Tankora's own policy / contract terms. Editable in Settings. */
+/** Defaults are PLACEHOLDERS pending the company's own policy / contract terms. Editable in Settings. */
 export interface AppSettings {
   shortageTolerancePct: Record<ProductCode, number>
   riskBands: { lowMax: number; mediumMax: number; highMax: number }

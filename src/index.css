@@ -5,7 +5,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tankora palette. Aluminium barrel, bitumen ink, depot green, and hazard-placard orange.
+/* Litremark palette. Aluminium barrel, bitumen ink, depot green, and hazard-placard orange.
    Orange means "you are here" and the product in the logo. It is never used for a status. */
 :root {
   --b50: 230 241 236; --b100: 203 225 216; --b500: 0 128 96; --b600: 0 102 74;

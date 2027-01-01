@@ -1,10 +1,10 @@
-# Tankora Operations Intelligence
+# Litremark Operations Intelligence
 
 An operations app for petroleum haulage companies in Nigeria. It follows every vehicle, trip and load, shows where product goes missing, and lists what needs a decision today.
 
 ![Dashboard with the fleet by status and the problems that need attention](docs/screenshots/dashboard.png)
 
-Tankora is a working title. Every vehicle, trip, person and figure in the app and in these pictures is made up.
+Every vehicle, trip, person and figure in the app and in these pictures is made up.
 
 ## What it does
 - **Trips:** request, approve, load, dispatch and deliver. The person who requested a trip cannot approve it.
@@ -52,7 +52,7 @@ While changing code, run `npm run dev:server` in one terminal and `npm run dev` 
 
 ## Brand
 Logo files are in `public/brand/`. Colours are tokens in `src/index.css`; the typeface is Overpass, which includes the ₦ sign.
-The mark is a tanker barrel seen from behind: the T is the product surface and the dipstick that measures it.
+The mark is a tanker barrel seen from behind: the gap forms an L, made by the dipstick and the litre line it measures.
 
 ## Status
 Working, with sample data. It cannot yet start empty or import a company's own records. Two-step sign-in and sending links by email are not built. [PROJECT_BLUEPRINT.md](PROJECT_BLUEPRINT.md), section 7, has the full history and what comes next.

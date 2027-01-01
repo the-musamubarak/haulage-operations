@@ -1,4 +1,4 @@
-# Tankora Operations Intelligence — Technical Blueprint & Progress Log
+# Litremark Operations Intelligence — Technical Blueprint & Progress Log
 
 > **Status:** Working front-end demo. See section 7 for what is done and what is next.
 > **Environment label:** DEMO. All records are generated sample data. No connection to live systems.
@@ -10,7 +10,7 @@
 
 ### 1.1 Company profile
 
-Tankora is a fictional company used to present this application. It is a Nigerian petroleum haulage operator that moves PMS, AGO, ATK, LPG and CNG between depots and customers. All fleet, depot, trip and risk figures are generated sample data.
+Litremark is a fictional company used to present this application. It is a Nigerian petroleum haulage operator that moves PMS, AGO, ATK, LPG and CNG between depots and customers. All fleet, depot, trip and risk figures are generated sample data.
 
 Delivery process modelled: Order Placement → Route Planning → Dispatch → Tracking → Delivery & Confirmation.
 
@@ -27,7 +27,7 @@ Logo files are in `public/brand/`. Palette: ink #1C2321, aluminium #DBE2DF, plac
 ### 1.4 Domain observations that shape the design
 
 1. **CNG and LPG are gases.** Litres do not apply cleanly. Products carry a `unit` (L for PMS/AGO/ATK, kg or tonnes for LPG, scm/kg for CNG) and variance is computed in the product's own unit.
-2. **Tankora is a risk and intelligence layer**, not a replacement for transactional dispatch. An import adapter boundary (CSV/API) is planned; no integration is claimed.
+2. **Litremark is a risk and intelligence layer**, not a replacement for transactional dispatch. An import adapter boundary (CSV/API) is planned; no integration is claimed.
 3. **Quantity variance has legitimate causes** (temperature expansion, meter calibration, decanting differences). The model stores variance, an explanation, and an approver; it never labels a variance as loss.
 
 ---
@@ -121,7 +121,7 @@ docs/                  PROJECT_BLUEPRINT.md, DATA_MODEL.md, DECISIONS.md
 
 - **Dispatch eligibility** (`domain/rules/dispatchEligibility.ts`): vehicle status Available; registration, insurance and roadworthiness valid; no open safety-critical defect; driver licence valid and employment active; driver not on another active trip. Returns a list of blocking reasons. Used by dispatch approval, Fleet page and Maintenance warnings.
 - **Risk score:** `L × I`. Residual risk is assessed explicitly (residual L and I) rather than derived from an invented effectiveness multiplier; control effectiveness is a recorded rating that informs the assessor.
-- **Severity bands (default, configurable):** 1–4 Low, 5–9 Medium, 10–16 High, 17–25 Critical. **This is a starting assumption to be confirmed against Tankora's own risk policy.**
+- **Severity bands (default, configurable):** 1–4 Low, 5–9 Medium, 10–16 High, 17–25 Critical. **This is a starting assumption to be confirmed against Litremark's own risk policy.**
 - **Variance:** `loaded − delivered`, absolute and % of loaded, in the product unit; tolerance is configurable per product (placeholder default 0.5%, to be replaced by contractual or policy values).
 
 ### 2.8 Workflows (state machines, transitions validated in services)
@@ -316,12 +316,16 @@ Unit and e2e tests, permission matrix tests, responsive pass (mobile/tablet), ac
 - Not included: two-step sign-in, sending links by email, and roles limited to one depot. Roles without the matching page still receive the records behind the shared dashboard.
 - Starting without sample data is not possible yet, because depots, clients and prices have no import or first-time entry for a real company.
 
-**Next:** choose the name, then real data (an empty start and importing the company's own records), then hosting.
+### Renamed to Litremark (2027-01-01)
+- Tankora was dropped because of existing users of the name (Tankora Energy Shipping and Storage, and the FuelNook Tankora! fuel app; tankora.com is also registered).
+- New mark: the same tanker barrel, with the gap now forming an L from the dipstick and the litre line. Logo files are `public/brand/litremark-*`.
+
+**Next:** real data (an empty start and importing the company's own records), then hosting.
 
 ### Open decisions (need confirmation)
-1. Brand: owner sign-off on the logo and colours; the name Tankora has conflicts to resolve first (Tankora Energy Shipping and Storage in petroleum storage; the FuelNook Tankora! fuel app; tankora.com registered 2026-02-16). CAC and Nigerian trademark searches are still to be done by hand.
+1. Brand: the owner chose the name Litremark. Owner sign-off on the logo and colours, plus hand searches of CAC and the Nigerian trademark register, are still to be done before anything is bought or printed.
 2. Default seed preset: Standard (recommended) vs Full-scale.
 3. Light-first theme, dark theme after brand is confirmed.
-4. Risk severity bands and variance tolerance: accept placeholders pending Tankora policy?
+4. Risk severity bands and variance tolerance: accept placeholders pending Litremark policy?
 5. Definitions of Asset Management and Performance Indicators (Section 4).
 6. Which source systems a real customer would import from, to shape the import adapter.
