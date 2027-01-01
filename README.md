@@ -51,7 +51,7 @@ npm run demo
 
 ![The demo's first page, with three roles to choose from](docs/screenshots/demo.png)
 
-Open http://localhost:3001. To put it online, run a second server from this repository with `DEMO=1` and its own `DATA_FILE`.
+Open http://localhost:3001. To put it online for free, open [Render](https://render.com), choose New > Blueprint and pick this repository. `render.yaml` holds the settings. The free plan sleeps after 15 minutes without visitors and then starts again with fresh sample data. Any other host works too: run this repository with `DEMO=1` and its own `DATA_FILE`.
 
 - Accounts, settings, passwords and the sample data button are switched off. `server/demo.ts` lists what visitors may do.
 - It starts fresh at 3 am, Lagos time. Until then visitors can see what others enter.

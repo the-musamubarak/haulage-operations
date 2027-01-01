@@ -1,0 +1,21 @@
+# Puts the demo online on Render's free plan: in Render, choose New > Blueprint and pick this repository.
+# Only for the demo. The free plan wipes its disk, so never use it for real records.
+services:
+  - type: web
+    name: litremark-demo
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    # The limit keeps memory under the free plan's 512 MB.
+    startCommand: node --max-old-space-size=200 dist-server/main.js
+    healthCheckPath: /api/me
+    envVars:
+      - key: DEMO
+        value: "1"
+      - key: DATA_FILE
+        value: data/demo.db
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
