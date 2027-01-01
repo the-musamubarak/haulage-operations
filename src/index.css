@@ -1,0 +1,23 @@
+@import '@fontsource/overpass/400.css';
+@import '@fontsource/overpass/600.css';
+@import '@fontsource/overpass/700.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tankora palette. Aluminium barrel, bitumen ink, depot green, and hazard-placard orange.
+   Orange means "you are here" and the product in the logo. It is never used for a status. */
+:root {
+  --b50: 230 241 236; --b100: 203 225 216; --b500: 0 128 96; --b600: 0 102 74;
+  --b700: 0 77 56; --b900: 28 35 33;
+  --plate: 240 125 26; --tank: 219 226 223;
+  --ink: 28 35 33; --paper: 242 245 243; --panel: 255 255 255; --line: 208 216 212; --mute: 84 97 92;
+  --ok: 30 112 62; --warn: 184 122 0; --bad: 179 38 30; --info: 43 95 168;
+}
+html, body, #root { height: 100%; }
+body { @apply bg-paper text-ink font-sans antialiased; font-variant-numeric: tabular-nums; font-size: 14.5px; line-height: 1.45; }
+h1, h2, h3 { text-wrap: balance; }
+*:focus-visible { outline: 2px solid rgb(var(--b600)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media print { .no-print { display: none !important; } body { background: #fff; } h2, h3 { break-after: avoid; } }
+.skeleton { @apply animate-pulse bg-line rounded; }
