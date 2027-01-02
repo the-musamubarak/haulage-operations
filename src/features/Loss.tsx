@@ -15,7 +15,7 @@ export default function Loss() {
   const drv = new Map(d.drivers.map(x => [x.id, x]))
   const th = M.s.theft; const sealBroken = th.filter(t => !t.sealIntact).length
   return <div>
-    <PageHeader crumbs={['Risk & safety']} title="Loss and shortage intelligence" desc="Where product is going missing: shortages against tolerance, fuel theft reports, and the routes, depots and causes behind them. Flags are statistical signals for review, not findings against any person."
+    <PageHeader crumbs={['Risk & safety']} title="Loss and shortage intelligence" desc="Where product goes missing, on which routes, and why. A flag means someone should take a look. It does not mean anyone did wrong."
       actions={<><Select value={days} onChange={e => setDays(+e.target.value)} aria-label="Period"><option value={90}>Last 90 days</option><option value={180}>Last 6 months</option><option value={365}>Last 12 months</option></Select>
         <Select value={depotId} onChange={e => setDepot(e.target.value)} aria-label="Depot"><option value="all">All depots</option>{d.depots.map(x => <option key={x.id} value={x.id}>{x.city}</option>)}</Select></>} />
     <KpiRow>

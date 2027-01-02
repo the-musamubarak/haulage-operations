@@ -6,10 +6,10 @@ const LOADED = 33_000, DELIVERED = 32_610, KM = 748, PX = 7, SHORT = LOADED - DE
 const ALLOWED = Math.round(LOADED * DEFAULT_SETTINGS.shortageTolerancePct.PMS / 100), WORTH = SHORT * PRODUCTS.PMS.price
 const n = (x: number) => Math.round(x).toLocaleString('en-NG')
 const STEPS = [
-  { from: 0, title: 'Loaded in Lagos', text: 'One person requests the trip and another approves it. Expired papers or an open brake fault stop it here.' },
-  { from: .2, title: 'On the road to Abuja', text: 'The live map shows where each trip should be by now and marks the ones running late.' },
-  { from: .72, title: 'Measured on arrival', text: 'What was delivered is entered beside what was loaded. Nobody can approve their own figures.' },
-  { from: .9, title: 'More than normal', text: `Up to ${ALLOWED} litres is normal for a load this size. This delivery waits for review until someone records a cause. The missing petrol is worth ₦${n(WORTH)}.` },
+  { from: 0, title: 'Loaded in Lagos', text: "Someone requests the trip and someone else approves it. If the truck's papers have expired or it has a serious brake fault, it stays in the yard." },
+  { from: .2, title: 'On the road to Abuja', text: 'The map shows where the truck should be by now, going by its schedule. If it runs late, it turns amber.' },
+  { from: .72, title: 'Measured on arrival', text: "Someone records how much fuel came out of the tank. They can't approve their own figures." },
+  { from: .9, title: 'Too much is missing', text: `A load this size can lose up to ${ALLOWED} litres and still be normal. This one lost ${SHORT}, worth ₦${n(WORTH)}, so it waits until someone records a cause.` },
 ]
 const part = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)))
 const soft = (t: number) => t * t * (3 - 2 * t)
@@ -67,5 +67,5 @@ export function Haul() {
       </div>
       <div className="ld-road"><i /></div><Tanker fuel={fuel} />
     </div>
-    <p className="ld-note">An example load. The limits and prices are the demo's own settings.</p></div></section>
+    <p className="ld-note">One example load, using the demo's own limits and prices.</p></div></section>
 }

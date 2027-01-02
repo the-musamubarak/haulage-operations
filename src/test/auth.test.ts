@@ -11,7 +11,7 @@ import { startServer } from './server'
 type B = Awaited<ReturnType<typeof startServer>>['browser'] extends (ip?: string) => infer R ? R : never
 let s: Awaited<ReturnType<typeof startServer>>; let admin: B
 const PW = 'orange kettle 48 river', PW2 = 'seven quiet lanterns 9'; const BOSS = { name: 'Halima Test', email: 'halima@example.com', password: PW }
-/** Gives a sample person a password and signs them in. */
+/** Gives a demo person a password and signs them in. */
 async function person(id: string, password = PW2) { const l = (await admin.call('do/passwordLink', { id })).body.result.token; const b = s.browser(); expect((await b.call('link/use', { token: l, password })).status).toBe(200); return b }
 beforeAll(async () => { await seedIfEmpty(PRESETS[0]); s = await startServer(); admin = s.browser() })
 afterAll(() => s.close()); beforeEach(() => { forgetTries(); vi.useRealTimers() })
@@ -111,7 +111,7 @@ describe('the server decides, whatever the browser sends', () => {
     const before = await db.audit.count(); await expect(db.transaction(async () => { await db.risks.update((await db.risks.toArray())[0].id, { title: 'Half' }); await db.audit.clear(); throw new Error('stop') })).rejects.toThrow('stop')
     expect(await db.audit.count()).toBe(before); expect((await db.risks.toArray()).some(r => r.title === 'Half')).toBe(false); expect(sql.prepare("SELECT count(*) n FROM records WHERE tbl = 'audit'").get()!.n).toBe(before)
   })
-  it('resetting the sample data keeps accounts, passwords and real audit entries', async () => {
+  it('resetting the demo records keeps accounts, passwords and real audit entries', async () => {
     expect((await admin.call('do/reset', { preset: 'lite' })).status).toBe(200); expect((await s.browser().call('sign-in', { email: BOSS.email, password: PW })).status).toBe(200); expect((await db.audit.toArray()).some(a => a.action === 'SIGN-IN FAILED')).toBe(true)
   })
   it('serves only files from the built app', async () => {

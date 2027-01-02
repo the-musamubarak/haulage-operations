@@ -4,19 +4,17 @@
 
 [![The demo's landing page, with tankers moving along Nigeria's highways](docs/screenshots/landing.png)](https://haulage-operations.vercel.app)
 
-An operations app for petroleum haulage companies in Nigeria. It follows every vehicle, trip and load, shows where product goes missing, and lists what needs a decision today.
+Litremark is for companies that haul petroleum products by road in Nigeria. It follows each load from the depot to the customer, shows where product goes missing, and lists the problems someone needs to deal with today.
 
 Designed and built by [Zorbit Technology](https://www.zorbittechnology.com.ng).
 
 ![Dashboard with the fleet by status and the problems that need attention](docs/screenshots/dashboard.png)
 
-Every vehicle, trip, person and figure in the app and in these pictures is made up.
-
 ## What it does
 - **Trips:** request, approve, load, dispatch and deliver. The person who requested a trip cannot approve it.
 - **Checks before dispatch:** papers, open safety faults, the driver's licence, and whether the vehicle can carry the product and quantity.
-- **Losses:** compares what was loaded with what was delivered, applies a tolerance for each product, and keeps normal variance apart from shortages.
-- **Live 3D map:** satellite and street views, 3D terrain and buildings, vehicles moving along real highways, and every new trip, theft report, incident or depot shown the moment it is saved.
+- **Losses:** compares what was loaded with what was delivered. Each product may lose a little, and anything past that limit is a shortage.
+- **Live 3D map:** satellite and street views with 3D terrain and buildings. Vehicles move along real highways, and a new trip, theft report, incident or depot shows up as soon as someone saves it.
 - **Theft, incidents, risks and corrective actions**, each with its own register.
 - **Vehicles, drivers, maintenance and document expiry**, with alerts for anything overdue.
 - **Reports** and CSV files that open correctly in Excel.
@@ -48,7 +46,7 @@ Open http://localhost:3000. The first time, the terminal prints a setup code. En
 While changing code, run `npm run dev:server` in one terminal and `npm run dev` in another.
 
 ## The demo
-A copy for people to try: the same code with made-up data and no passwords. Visitors pick administrator, operations manager or dispatch officer.
+A copy for people to try. It is the same code with its own records and no passwords. Visitors pick administrator, operations manager or dispatch officer.
 
 | One load, from Lagos to Abuja | Choosing a role |
 |---|---|
@@ -67,7 +65,7 @@ npm run demo
 
 Open http://localhost:3001. To put it online, run this repository with `DEMO=1` and its own `DATA_FILE`.
 
-- Accounts, settings, passwords and the sample data button are switched off. `server/demo.ts` lists what visitors may do.
+- Accounts, settings, passwords and the button that reloads the demo records are switched off. `server/demo.ts` lists what visitors may do.
 - It starts fresh at 3 am, Lagos time. Until then visitors can see what others enter.
 - The demo will not open a database it did not make, and the real app will not open a demo database.
 - Each address may make 200 changes in 15 minutes, and the demo takes 3,000 a day. Behind a proxy, set `TRUST_PROXY=1`, or all visitors share one limit.
@@ -95,7 +93,7 @@ Logo files are in `public/brand/`. Colours are tokens in `src/index.css`; the ty
 The mark is a tanker barrel seen from behind: the gap forms an L, made by the dipstick and the litre line it measures.
 
 ## Status
-Working, with sample data. It cannot yet start empty or import a company's own records. Two-step sign-in and sending links by email are not built. [PROJECT_BLUEPRINT.md](PROJECT_BLUEPRINT.md), section 7, has the full history and what comes next.
+It works today with the demo records. It cannot yet start empty or import a company's own records. Two-step sign-in and sending links by email are not built. [PROJECT_BLUEPRINT.md](PROJECT_BLUEPRINT.md), section 7, has the full history and what comes next.
 
 Run the tests with `npm test`.
 
@@ -116,4 +114,4 @@ It uses these packages, which keep their own licences:
 | [recharts](https://www.npmjs.com/package/recharts) | MIT |
 | [zod](https://www.npmjs.com/package/zod) | MIT |
 
-The map data in `src/data/geo/`, `src/landing/network.json` and `server/sampleRoutes.json` is © OpenStreetMap contributors under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), not MIT.
+The map data in `src/data/geo/`, `src/landing/network.json` and `server/demoRoutes.json` is © OpenStreetMap contributors under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/), not MIT.

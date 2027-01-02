@@ -14,7 +14,7 @@ import { feed } from './feed'
 import { live } from './live'
 
 const gzip = promisify(gz)
-export interface Options { /** False only for plain http on your own computer. */ secure: boolean; /** True when a proxy in front sets X-Forwarded-For. */ trustProxy: boolean; dist: string; /** Lets anyone in, with made-up data. main.ts checks the database first. */ demo?: boolean }
+export interface Options { /** False only for plain http on your own computer. */ secure: boolean; /** True when a proxy in front sets X-Forwarded-For. */ trustProxy: boolean; dist: string; /** Lets anyone in, with the demo records. main.ts checks the database first. */ demo?: boolean }
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json' }
 /** Where the map gets its pictures. Nothing else may be loaded from another site. The browser asks these for the area on screen; no records are sent. */
 const MAP = 'https://tiles.openfreemap.org https://tiles.maps.eox.at https://s3.amazonaws.com/elevation-tiles-prod/'

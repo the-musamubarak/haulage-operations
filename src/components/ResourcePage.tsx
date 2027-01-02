@@ -57,7 +57,7 @@ export function ResourcePage<T extends { id: string }>(p: Props<T>) {
     // Stored values first, so numbers stay numbers and dates stay dates. Columns worked out on screen export the text shown.
     const value = (c: Col<T>, r: T) => { if (c.csv) return c.csv(r); if (c.key in r) return (r as any)[c.key]; const s = c.render?.(r); return typeof s === 'string' || typeof s === 'number' ? s : c.sort?.(r) }
     download(`${p.table}-${lagosDay(Date.now())}.csv`, toCSV(filtered.map(r => ({ ...Object.fromEntries(p.columns.map(c => [c.label, value(c, r)])), ...Object.fromEntries(Object.entries(p.csvExtra ?? {}).map(([k, f]) => [k, f(r)])) }))))
-    toast('ok', `Exported ${filtered.length} ${p.noun.toLowerCase()} records (sample data)`)
+    toast('ok', `Exported ${filtered.length} ${p.noun.toLowerCase()} records`)
   }
   const resolve = (k: string, v: unknown) => { const s = v == null || v === '' ? '—' : String(v)
     if (p.maskKeys?.includes(k) && !sensitive) return '••••••••'
@@ -100,7 +100,7 @@ export function ResourcePage<T extends { id: string }>(p: Props<T>) {
           : <Input type={f.type} value={form.values[f.key] ?? ''} onChange={e => setForm({ ...form, values: { ...form.values, [f.key]: e.target.value } })} />}</FormRow>)}
     </Modal>
     <Modal open={!!view} onClose={() => setView(null)} title={`${p.noun} details`} wide>
-      {view && <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">{Object.entries(view).filter(([k]) => !['id', 'createdAt', 'updatedAt'].includes(k)).map(([k, v]) => <div key={k}><dt className="text-[12px] text-mute">{k === 'isSample' ? 'Sample data' : hum(k)}</dt><dd className="font-medium break-words">{resolve(k, v)}</dd></div>)}</dl>}
+      {view && <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">{Object.entries(view).filter(([k]) => !['id', 'createdAt', 'updatedAt', 'isSample'].includes(k)).map(([k, v]) => <div key={k}><dt className="text-[12px] text-mute">{hum(k)}</dt><dd className="font-medium break-words">{resolve(k, v)}</dd></div>)}</dl>}
     </Modal>
     <ConfirmDialog open={!!del} danger title={`Delete ${p.noun.toLowerCase()}?`} confirmLabel="Delete" onClose={() => setDel(null)} message={<p>This permanently removes the record. Records with linked history cannot be deleted; deactivate them instead.</p>}
       onConfirm={async () => { try { await deleteRecord(p.table, del!.id); toast('ok', `${p.noun} deleted`) } catch (e) { toast('err', (e as Error).message) } setDel(null) }} />

@@ -1,7 +1,7 @@
 # Litremark Operations Intelligence — Technical Blueprint & Progress Log
 
 > **Status:** Working front-end demo. See section 7 for what is done and what is next.
-> **Environment label:** DEMO. All records are generated sample data. No connection to live systems.
+> **Environment label:** DEMO. The app generates its own records and is not connected to any live system.
 > This file is the source of truth for architectural decisions. Update it at the end of every session.
 
 ---
@@ -10,7 +10,7 @@
 
 ### 1.1 Company profile
 
-Litremark is a fictional company used to present this application. It is a Nigerian petroleum haulage operator that moves PMS, AGO, ATK, LPG and CNG between depots and customers. All fleet, depot, trip and risk figures are generated sample data.
+Litremark is the name of the product. The demo models a Nigerian petroleum haulage operator that moves PMS, AGO, ATK, LPG and CNG between depots and customers. The app generates the fleet, depot, trip and risk records.
 
 Delivery process modelled: Order Placement → Route Planning → Dispatch → Tracking → Delivery & Confirmation.
 
@@ -98,7 +98,7 @@ docs/                  PROJECT_BLUEPRINT.md, DATA_MODEL.md, DECISIONS.md
 | Full-scale reference | 750 | 800 | 6 | 18 months | ~30,000 |
 
 - **Persistence:** user-created records survive refresh. Seed runs only when the DB is empty or the seed version changes (with a migration). **Settings → Developer → Reset & Reseed** wipes and regenerates, with confirmation.
-- **Safeguards:** DEMO banner on every page; "Sample data" flag on every record; people are synthetic names; phone, licence and plate numbers are generated and not real. Plates follow the Nigerian pattern but are marked synthetic. Simulated GPS carries a `DEMO / SIMULATED` chip.
+- **Safeguards:** DEMO banner on every page; an `isSample` field on every generated record. Names, phone numbers, licences and plates are generated and belong to nobody. Plates follow the Nigerian pattern. Simulated GPS carries a `DEMO / SIMULATED` chip.
 - **Preferences** (theme, sidebar state, last filters) go to localStorage. The operational dataset does not.
 
 ### 2.5 Security model (development)
@@ -122,7 +122,7 @@ docs/                  PROJECT_BLUEPRINT.md, DATA_MODEL.md, DECISIONS.md
 - **Dispatch eligibility** (`domain/rules/dispatchEligibility.ts`): vehicle status Available; registration, insurance and roadworthiness valid; no open safety-critical defect; driver licence valid and employment active; driver not on another active trip. Returns a list of blocking reasons. Used by dispatch approval, Fleet page and Maintenance warnings.
 - **Risk score:** `L × I`. Residual risk is assessed explicitly (residual L and I) rather than derived from an invented effectiveness multiplier; control effectiveness is a recorded rating that informs the assessor.
 - **Severity bands (default, configurable):** 1–4 Low, 5–9 Medium, 10–16 High, 17–25 Critical. **This is a starting assumption to be confirmed against Litremark's own risk policy.**
-- **Variance:** `loaded − delivered`, absolute and % of loaded, in the product unit; tolerance is configurable per product (placeholder default 0.5%, to be replaced by contractual or policy values).
+- **Variance:** `loaded − delivered`, absolute and % of loaded, in the product unit; tolerance is configurable per product (0.5% to start with, to be replaced by contractual or policy values).
 
 ### 2.8 Workflows (state machines, transitions validated in services)
 
@@ -152,7 +152,7 @@ PK = string ID. FK relations are enforced in the repository layer. Every table a
 ### 3.2 Reference & parties
 | Entity | Key fields |
 |---|---|
-| clients | name, type, contact (synthetic) |
+| clients | name, type, contact |
 | products | code (PMS/AGO/ATK/LPG/CNG), category (liquid/gas), unit, toleranceConfig |
 | routes | originDepotId, destinationCity/state, distanceKm, expectedDurationH, waypoints |
 
@@ -314,7 +314,7 @@ Unit and e2e tests, permission matrix tests, responsive pass (mobile/tablet), ac
 - The server checks role, form and two-person rules on every change, and removes phone numbers, licence numbers, emails and the audit log for roles that may not see them.
 - Sections 2.1 to 2.5 describe the earlier browser-only design. Where they differ, this section is current.
 - Not included: two-step sign-in, sending links by email, and roles limited to one depot. Roles without the matching page still receive the records behind the shared dashboard.
-- Starting without sample data is not possible yet, because depots, clients and prices have no import or first-time entry for a real company.
+- Starting without the demo records is not possible yet, because depots, clients and prices have no import or first-time entry for a real company.
 
 ### Renamed to Litremark (2027-01-01)
 - Tankora was dropped because of existing users of the name (Tankora Energy Shipping and Storage, and the FuelNook Tankora! fuel app; tankora.com is also registered).
@@ -341,12 +341,15 @@ Unit and e2e tests, permission matrix tests, responsive pass (mobile/tablet), ac
 - The demo opens with a landing page in the style of a Nigerian highway sign: an animated map of the real road network, one example load followed by scrolling, a film of the live map, and the three roles on a junction sign.
 - Zorbit Technology is credited, with a link, on the landing page, the sign-in page and at the foot of the menu. The name and address are in `src/config/brand.tokens.ts`.
 
+### Round 8: plainer words (2027-01-02)
+- The landing page, page descriptions, README and demo records were rewritten in plainer words. Depots, clients, workshops and risk plans now read like working records, and the demo is labelled as a demo in the bar at the top of each page.
+
 **Next:** real data (an empty start and importing the company's own records), then hosting.
 
 ### Open decisions (need confirmation)
 1. Brand: the owner chose the name Litremark. Owner sign-off on the logo and colours, plus hand searches of CAC and the Nigerian trademark register, are still to be done before anything is bought or printed.
 2. Default seed preset: Standard (recommended) vs Full-scale.
 3. Light-first theme, dark theme after brand is confirmed.
-4. Risk severity bands and variance tolerance: accept placeholders pending Litremark policy?
+4. Risk severity bands and variance tolerance: keep the starting values, or wait for each company's policy?
 5. Definitions of Asset Management and Performance Indicators (Section 4).
 6. Which source systems a real customer would import from, to shape the import adapter.

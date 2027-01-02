@@ -18,7 +18,7 @@ export default function Dashboard() {
   const topRisks = [...d.risks].filter(r => r.status !== 'Closed').sort((a, b) => b.residual - a.residual).slice(0, 6)
   const upcoming = m.docs.filter(c => { const t = new Date(c.expiresAt).getTime(); return t > d.now && t - d.now < 30 * DAY }).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt)).slice(0, 6)
   return <div>
-    <PageHeader crumbs={['Overview']} title="Executive dashboard" desc="Vehicle status is as of now. Deliveries, faults, shortages and theft cover the selected period."
+    <PageHeader crumbs={['Overview']} title="Executive dashboard" desc="Vehicle status is as it stands now. Deliveries, faults, shortages and theft cover the period you choose."
       actions={<><Select value={days} onChange={e => setDays(+e.target.value)} aria-label="Period"><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={180}>Last 6 months</option><option value={365}>Last 12 months</option></Select>
         <Select value={depotId} onChange={e => setDepot(e.target.value)} aria-label="Depot"><option value="all">All depots</option>{d.depots.map(x => <option key={x.id} value={x.id}>{x.city}</option>)}</Select></>} />
 

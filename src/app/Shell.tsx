@@ -19,7 +19,7 @@ const NAV: { group: string; items: { to: string; label: string; icon: ReactNode;
 
 export function Shell() {
   const { role, user, canView, logout, demo } = useAuth(); const [open, setOpen] = useState(false); const [shut, setShut] = useState<Record<string, boolean>>({}); const [bell, setBell] = useState(false)
-  const d = useData(); const sample = d.vehicles.some(v => v.isSample); const toast = useToast(); const leave = () => logout().catch(e => toast('err', `You are still signed in. ${e.message}`)); const { unread, markRead } = useAlerts(); const loc = useLocation()
+  const d = useData(); const demoRecords = d.vehicles.some(v => v.isSample); const toast = useToast(); const leave = () => logout().catch(e => toast('err', `You are still signed in. ${e.message}`)); const { unread, markRead } = useAlerts(); const loc = useLocation()
   const tray = useRef<HTMLDivElement>(null)
   useEffect(() => { setBell(false); setOpen(false) }, [loc.pathname])
   useEffect(() => {
@@ -37,7 +37,7 @@ export function Shell() {
       <p className="sticky bottom-0 bg-tank px-4 py-3 border-t border-line text-[13px] text-mute">Built by <a className="font-semibold text-ink underline underline-offset-2" href={COMPANY.url} target="_blank" rel="noopener">{COMPANY.name}</a></p></aside>
     {open && <div className="fixed inset-0 z-30 bg-ink/40 lg:hidden" onClick={() => setOpen(false)} />}
     <div className="flex-1 min-w-0 flex flex-col">
-      {demo ? <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print flex flex-wrap items-center gap-x-4"><span>Demo with made-up data. {demo === 'own' ? 'This copy is yours alone. Reloading the page starts it fresh.' : 'Other visitors can see what you enter, so leave out real details.'}</span><button className="underline underline-offset-2 font-semibold" onClick={leave}>Switch role</button></div> : sample && <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print">Sample data. The vehicles, trips and people shown here are made up.</div>}
+      {demo ? <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print flex flex-wrap items-center gap-x-4"><span>You are in the demo. {demo === 'own' ? 'This copy is yours alone, and reloading the page resets it.' : 'Other visitors can see what you enter, so leave out real details.'}</span><button className="underline underline-offset-2 font-semibold" onClick={leave}>Switch role</button></div> : demoRecords && <div className="bg-ink text-white text-[13px] px-4 py-1.5 no-print">You are looking at the demo records.</div>}
       <header className="sticky top-0 z-20 bg-panel border-b border-line px-4 h-12 flex items-center gap-3 no-print">
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></Button>
         <Link to="/" className="lg:hidden" aria-label={`${BRAND.short} dashboard`}><LogoMark size={26} /></Link>

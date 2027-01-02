@@ -70,7 +70,7 @@ export async function setup(x: { code: string; name: string; email: string; pass
   const h = await hash(x.password)
   return atomic(async () => {
     if (!needsSetup()) throw new RuleError('An administrator already exists. Sign in instead.', 409)
-    const u = (await db.users.toArray()).find(u => u.name.toLowerCase() === name.toLowerCase() || u.email.toLowerCase() === email.toLowerCase()); if (u) throw new RuleError('A sample person already has that name or email.', 400, { name: 'Add a middle name' })
+    const u = (await db.users.toArray()).find(u => u.name.toLowerCase() === name.toLowerCase() || u.email.toLowerCase() === email.toLowerCase()); if (u) throw new RuleError('Someone in the demo records already has that name or email.', 400, { name: 'Add a middle name' })
     const row = await createRecord('users', { name, email, role: 'superadmin', department: 'Administration', status: 'Active', access: 'Ready' }, name); store(row.id, h); undo(); return startSession(row.id)
   })
 }

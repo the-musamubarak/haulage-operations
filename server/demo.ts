@@ -1,4 +1,4 @@
-/** The demo: the same app with made-up data and no passwords. It only ever runs on a database that it created itself. */
+/** The demo: the same app with its own records and no passwords. It only ever runs on a database that it created itself. */
 import { randomUUID } from 'node:crypto'
 import { limit, startSession } from './auth'
 import { changes, db, sql } from './db'

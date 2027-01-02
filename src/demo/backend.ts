@@ -26,7 +26,7 @@ async function answer(path: string, x: any): Promise<unknown> {
   if (url.pathname.startsWith('/do/')) return { result: await runCommand(url.pathname.slice(4), x, u) ?? null }
   throw new RuleError('This is switched off in the demo.', 403)
 }
-/** The sample data is made once, while the visitor reads the first page. Then requests are answered one at a time. */
+/** The demo records are made once, while the visitor reads the first page. Then requests are answered one at a time. */
 let queue: Promise<unknown> = resetAndSeed(undefined, undefined, true).then(async () => { const r = kept(); if (r) await enter(r).catch(() => keep('')) })
 export function handle(path: string, body?: unknown): Promise<any> {
   // Copied both ways, as if it had travelled, so the app and the records never share an object.

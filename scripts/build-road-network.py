@@ -1,7 +1,7 @@
 """Makes src/data/geo/*.json from Overture Maps. Run it again to pick up new roads.
   pip install overturemaps shapely
   python scripts/build-road-network.py 2026-12-16.0      (any current Overture release)
-Everything it makes is OpenStreetMap data under the Open Database Licence 1.0. The sample theft spots in server/sampleRoutes.json were made from it once."""
+Everything it makes is OpenStreetMap data under the Open Database Licence 1.0. The theft spots in server/demoRoutes.json were made from it once."""
 import sys,json,math,pathlib
 from collections import defaultdict
 import pyarrow.compute as pc, shapely

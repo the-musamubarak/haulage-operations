@@ -3,14 +3,14 @@ import type * as T from '@/domain/types'
 import { DAY, HOUR, haversineKm, iso, mulberry32 } from '@/lib/util'
 import { DEFAULT_SETTINGS, PRODUCTS, riskLevel } from '@/config/settings'
 
-import sampleRoutes from './sampleRoutes.json'
+import demoRoutes from './demoRoutes.json'
 import { PRESETS, type SeedPreset } from '@/config/presets'
 export const SEED_VERSION = 1
 
 const DEPOTS = [
-  ['Lagos (Apapa) sample depot', 'Lagos', 'Lagos', 6.45, 3.36], ['Port Harcourt sample depot', 'Port Harcourt', 'Rivers', 4.78, 7.0],
-  ['Warri sample depot', 'Warri', 'Delta', 5.52, 5.75], ['Abuja sample depot', 'Suleja', 'Niger', 9.18, 7.18],
-  ['Kaduna sample depot', 'Kaduna', 'Kaduna', 10.52, 7.44], ['Kano sample depot', 'Kano', 'Kano', 12.0, 8.52],
+  ['Lagos depot', 'Lagos', 'Lagos', 6.45, 3.36], ['Port Harcourt depot', 'Port Harcourt', 'Rivers', 4.78, 7.0],
+  ['Warri depot', 'Warri', 'Delta', 5.52, 5.75], ['Abuja depot', 'Suleja', 'Niger', 9.18, 7.18],
+  ['Kaduna depot', 'Kaduna', 'Kaduna', 10.52, 7.44], ['Kano depot', 'Kano', 'Kano', 12.0, 8.52],
 ] as const
 const DESTS: [string, string, number, number][] = [
   ['Ibadan', 'Oyo', 7.38, 3.95], ['Abeokuta', 'Ogun', 7.16, 3.35], ['Ilorin', 'Kwara', 8.5, 4.55], ['Osogbo', 'Osun', 7.77, 4.56],
@@ -40,13 +40,13 @@ const INC_CATS = ['Road traffic accident', 'Vehicle breakdown', 'Fuel leakage', 
 const OWNERS = ['Fleet Manager', 'Dispatch Officer', 'Operations Manager', 'HSSE Officer', 'Maintenance Officer', 'Finance Officer', 'HR Officer', 'Depot Manager']
 const DEPTS = ['Fleet', 'Dispatch', 'Operations', 'HSSE', 'Maintenance', 'Finance', 'HR', 'Depot management']
 
-/** Replaces the records with sample data. Accounts and real audit entries are kept, so nobody loses their sign-in, unless `wipe` is set, which only the demo does. */
+/** Replaces the records with the demo records. Accounts and real audit entries are kept, so nobody loses their sign-in, unless `wipe` is set, which only the demo does. */
 export const resetAndSeed = (preset: SeedPreset = PRESETS[1], actor?: string, wipe = false) => db.transaction(async () => {
   const data = generate(preset); const at = new Date().toISOString(); const people = wipe ? [] : await db.users.toArray(); const audit = wipe ? [] : (await db.audit.toArray()).filter(a => !a.isSample)
   for (const t of db.tables) await t.clear()
   for (const [name, rows] of Object.entries(data)) await (db as any)[name].bulkAdd(name === 'users' ? [...people, ...data.users.filter(u => !people.some(p => p.id === u.id))] : rows)
   await db.audit.bulkAdd(audit)
-  if (actor) await db.audit.add({ id: 'aud-' + crypto.randomUUID().slice(0, 13), createdAt: at, updatedAt: at, isSample: false, actor, action: 'RESET', entity: 'database', entityId: '-', detail: `Replaced all records with sample data "${preset.label}"` })
+  if (actor) await db.audit.add({ id: 'aud-' + crypto.randomUUID().slice(0, 13), createdAt: at, updatedAt: at, isSample: false, actor, action: 'RESET', entity: 'database', entityId: '-', detail: `Replaced all records with demo records "${preset.label}"` })
   await db.meta.put({ key: 'seed', value: { ...preset, version: SEED_VERSION, at } }); await db.meta.put({ key: 'settings', value: DEFAULT_SETTINGS })
 })
 /** Never replaces existing records on start-up, whatever version they came from. */
@@ -67,7 +67,7 @@ export function generate(P: SeedPreset) {
   const pad = (n: number, w: number) => String(n).padStart(w, '0')
 
   const depots: T.Depot[] = DEPOTS.map((d, i) => ({ ...base('dep-' + (i + 1)), name: d[0], city: d[1], state: d[2], lat: d[3], lng: d[4], manager: pick(FIRST) + ' ' + pick(LAST), status: 'Operational' }))
-  const clients: T.Client[] = ['Sample Retail Network', 'Demo Marketer', 'Illustrative Fuel Stations', 'Test Oil Distributors', 'Sample Aviation Services', 'Demo Industrial Energy'].flatMap((n, i) =>
+  const clients: T.Client[] = ['City retail stations', 'Independent marketer', 'Highway fuel stations', 'Bulk oil distributor', 'Airport fuel services', 'Factory energy supply'].flatMap((n, i) =>
     [1, 2, 3].map(k => ({ ...base(`cli-${i * 3 + k}`), name: `${n} ${k}`, type: (['Retail network', 'Marketer', 'Retail network', 'Marketer', 'Aviation', 'Industrial'] as const)[i] })))
   const hotspotStates = [...new Set(DESTS.map(d => d[1]))].sort(() => r() - 0.5).slice(0, 5)
   const slowStates = [...new Set(DESTS.map(d => d[1]))].sort(() => r() - 0.5).slice(0, 6)
@@ -167,7 +167,7 @@ export function generate(P: SeedPreset) {
 
   // ---- theft reports
   /** A spot on the highway between the two, from 15 points a route (15% to 85% of the way). */
-  const onRoad = (from: string, to: string, f: number) => { const p = (sampleRoutes as Record<string, number[]>)[`${from}>${to}`]; const i = Math.round((f - 0.15) / 0.05) * 2; return { lat: p[i], lng: p[i + 1] } }
+  const onRoad = (from: string, to: string, f: number) => { const p = (demoRoutes as Record<string, number[]>)[`${from}>${to}`]; const i = Math.round((f - 0.15) / 0.05) * 2; return { lat: p[i], lng: p[i + 1] } }
   const theft: T.TheftReport[] = []
   const delivered = trips.filter(t => t.status === 'Delivered')
   const nTheft = Math.round(delivered.length * 0.012)
@@ -234,11 +234,11 @@ export function generate(P: SeedPreset) {
   const maintenance: T.Maintenance[] = []; let mn = 0
   for (const v of vehicles) {
     const last = now - int(10, 150) * DAY; const overdue = chance(0.1); const next = overdue ? now - int(2, 40) * DAY : last + 120 * DAY
-    maintenance.push({ ...base('mnt-' + pad(++mn, 5), last), workNo: 'MNT-' + pad(mn, 5), vehicleId: v.id, type: 'Preventive', description: 'Scheduled service: oil, filters, brakes and tyre check', scheduledAt: iso(last), doneAt: iso(last), provider: pick(['In-house workshop', 'Sample Service Centre A', 'Sample Service Centre B']), cost: int(180, 650) * 1000, mileageKm: v.mileageKm - int(500, 9000), status: 'Completed', nextDueDate: iso(next) })
+    maintenance.push({ ...base('mnt-' + pad(++mn, 5), last), workNo: 'MNT-' + pad(mn, 5), vehicleId: v.id, type: 'Preventive', description: 'Scheduled service: oil, filters, brakes and tyre check', scheduledAt: iso(last), doneAt: iso(last), provider: pick(['In-house workshop', 'Roadside Service Centre', 'Highway Service Centre']), cost: int(180, 650) * 1000, mileageKm: v.mileageKm - int(500, 9000), status: 'Completed', nextDueDate: iso(next) })
     if (v.status === 'Under Maintenance') maintenance.push({ ...base('mnt-' + pad(++mn, 5), now - 2 * DAY), workNo: 'MNT-' + pad(mn, 5), vehicleId: v.id, type: 'Corrective', description: 'Vehicle in workshop: repair in progress', scheduledAt: iso(now - 2 * DAY), doneAt: null, provider: 'In-house workshop', cost: int(200, 1800) * 1000, mileageKm: v.mileageKm, status: 'In progress', nextDueDate: iso(now + 100 * DAY) })
   }
   for (const f of faults.filter(f => f.severity !== 'Minor' && f.status === 'Fixed').slice(0, 400))
-    maintenance.push({ ...base('mnt-' + pad(++mn, 5), new Date(f.reportedAt).getTime()), workNo: 'MNT-' + pad(mn, 5), vehicleId: f.vehicleId, type: 'Corrective', description: `${f.system}: ${f.description}`, scheduledAt: f.reportedAt, doneAt: f.fixedAt, provider: pick(['In-house workshop', 'Sample Service Centre A']), cost: f.repairCost, mileageKm: vById.get(f.vehicleId)!.mileageKm, status: 'Completed', nextDueDate: iso(new Date(f.reportedAt).getTime() + 180 * DAY) })
+    maintenance.push({ ...base('mnt-' + pad(++mn, 5), new Date(f.reportedAt).getTime()), workNo: 'MNT-' + pad(mn, 5), vehicleId: f.vehicleId, type: 'Corrective', description: `${f.system}: ${f.description}`, scheduledAt: f.reportedAt, doneAt: f.fixedAt, provider: pick(['In-house workshop', 'Roadside Service Centre']), cost: f.repairCost, mileageKm: vById.get(f.vehicleId)!.mileageKm, status: 'Completed', nextDueDate: iso(new Date(f.reportedAt).getTime() + 180 * DAY) })
 
   // ---- compliance
   const compliance: T.ComplianceDoc[] = []; let cn = 0
@@ -261,31 +261,31 @@ export function generate(P: SeedPreset) {
   incidents.sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
 
   // ---- risks
-  const RK: [string, string, string, number, number, T.Risk['controlEffectiveness'], number, number][] = [
-    ['In-transit fuel theft and pilferage', 'Security risk', 'Operations', 5, 4, 'Partially effective', 4, 4],
-    ['Delivery shortages beyond tolerance', 'Operational risk', 'Operations', 4, 3, 'Partially effective', 3, 3],
-    ['Brake or tyre failure on loaded tanker', 'Fleet risk', 'Fleet', 3, 5, 'Largely effective', 2, 5],
-    ['Tanker fire or explosion during loading or discharge', 'HSSE risk', 'HSSE', 2, 5, 'Largely effective', 2, 5],
-    ['Armed robbery or hijack on high-risk corridors', 'Security risk', 'Operations', 4, 5, 'Partially effective', 3, 5],
-    ['Vehicles dispatched with expired documents', 'Compliance risk', 'Dispatch', 3, 4, 'Partially effective', 2, 3],
-    ['Overdue preventive maintenance', 'Fleet risk', 'Maintenance', 4, 3, 'Partially effective', 3, 3],
-    ['Driver fatigue on long-haul routes', 'Driver-related risk', 'HR', 4, 4, 'Ineffective', 4, 4],
-    ['Product spillage and environmental contamination', 'Environmental risk', 'HSSE', 3, 4, 'Largely effective', 2, 4],
-    ['GPS tracker outage or tampering', 'Technology and cybersecurity risk', 'Operations', 3, 3, 'Partially effective', 3, 2],
-    ['Delayed deliveries damaging client relationships', 'Reputational risk', 'Dispatch', 4, 3, 'Partially effective', 3, 3],
-    ['Spreadsheet-based reporting errors', 'Technology and cybersecurity risk', 'Operations', 4, 3, 'Ineffective', 4, 3],
-    ['Fuel price volatility affecting haulage margins', 'Financial risk', 'Finance', 4, 3, 'Partially effective', 4, 3],
-    ['Single-supplier dependence for spare parts', 'Supply-chain risk', 'Maintenance', 3, 3, 'Partially effective', 2, 3],
-    ['Unlicensed or expired-licence drivers on duty', 'Compliance risk', 'HR', 2, 4, 'Largely effective', 1, 4],
-    ['Depot loading bay overfill or meter calibration error', 'Operational risk', 'Depot management', 3, 4, 'Partially effective', 2, 3],
-    ['Road traffic accident involving third parties', 'Transportation risk', 'HSSE', 3, 5, 'Partially effective', 3, 4],
-    ['Insider collusion in loading or discharge', 'Security risk', 'Operations', 4, 5, 'Ineffective', 4, 5],
-    ['Insurance lapse on fleet vehicles', 'Financial risk', 'Finance', 2, 4, 'Largely effective', 1, 4],
-    ['Emergency response readiness gaps at depots', 'HSSE risk', 'HSSE', 2, 5, 'Partially effective', 2, 4],
+  const RK: [string, string, string, number, number, T.Risk['controlEffectiveness'], number, number, string][] = [
+    ['In-transit fuel theft and pilferage', 'Security risk', 'Operations', 5, 4, 'Partially effective', 4, 4, 'Seal every compartment at loading and check the seals again before discharge.'],
+    ['Delivery shortages beyond tolerance', 'Operational risk', 'Operations', 4, 3, 'Partially effective', 3, 3, 'Measure every load at both ends and review anything above the limit.'],
+    ['Brake or tyre failure on loaded tanker', 'Fleet risk', 'Fleet', 3, 5, 'Largely effective', 2, 5, 'Check brakes and tyres before each trip. A serious brake fault keeps the truck in the yard.'],
+    ['Tanker fire or explosion during loading or discharge', 'HSSE risk', 'HSSE', 2, 5, 'Largely effective', 2, 5, 'Earth the truck before loading, keep ignition sources away and test the extinguishers every month.'],
+    ['Armed robbery or hijack on high-risk corridors', 'Security risk', 'Operations', 4, 5, 'Partially effective', 3, 5, 'Avoid night driving on these roads and ask drivers to call in at each agreed stop.'],
+    ['Vehicles dispatched with expired documents', 'Compliance risk', 'Dispatch', 3, 4, 'Partially effective', 2, 3, 'Trips cannot be approved while a required paper has expired.'],
+    ['Overdue preventive maintenance', 'Fleet risk', 'Maintenance', 4, 3, 'Partially effective', 3, 3, 'Book each service two weeks before it is due.'],
+    ['Driver fatigue on long-haul routes', 'Driver-related risk', 'HR', 4, 4, 'Ineffective', 4, 4, 'Plan rest stops on trips longer than eight hours and add a second driver for the longest ones.'],
+    ['Product spillage and environmental contamination', 'Environmental risk', 'HSSE', 3, 4, 'Largely effective', 2, 4, 'Carry a spill kit on every truck and train drivers to use it.'],
+    ['GPS tracker outage or tampering', 'Technology and cybersecurity risk', 'Operations', 3, 3, 'Partially effective', 3, 2, 'Call the driver when a tracker goes quiet and inspect the unit at the next depot stop.'],
+    ['Delayed deliveries damaging client relationships', 'Reputational risk', 'Dispatch', 4, 3, 'Partially effective', 3, 3, 'Tell the customer as soon as a trip is running late and record the reason.'],
+    ['Spreadsheet-based reporting errors', 'Technology and cybersecurity risk', 'Operations', 4, 3, 'Ineffective', 4, 3, 'Enter records in the app as the work happens, so nobody retypes them later.'],
+    ['Fuel price volatility affecting haulage margins', 'Financial risk', 'Finance', 4, 3, 'Partially effective', 4, 3, 'Review haulage rates whenever the diesel price changes.'],
+    ['Single-supplier dependence for spare parts', 'Supply-chain risk', 'Maintenance', 3, 3, 'Partially effective', 2, 3, 'Find a second supplier for brake parts, tyres and filters.'],
+    ['Unlicensed or expired-licence drivers on duty', 'Compliance risk', 'HR', 2, 4, 'Largely effective', 1, 4, 'Check every licence at the start of the month and stop assigning drivers whose licence has expired.'],
+    ['Depot loading bay overfill or meter calibration error', 'Operational risk', 'Depot management', 3, 4, 'Partially effective', 2, 3, 'Calibrate the loading meters every six months and fit an overfill cut-off.'],
+    ['Road traffic accident involving third parties', 'Transportation risk', 'HSSE', 3, 5, 'Partially effective', 3, 4, 'Limit speed on trucks carrying a load and review every crash with the driver.'],
+    ['Insider collusion in loading or discharge', 'Security risk', 'Operations', 4, 5, 'Ineffective', 4, 5, 'Rotate loading staff and have a second person witness the measurements.'],
+    ['Insurance lapse on fleet vehicles', 'Financial risk', 'Finance', 2, 4, 'Largely effective', 1, 4, 'Start each insurance renewal 30 days before the policy ends.'],
+    ['Emergency response readiness gaps at depots', 'HSSE risk', 'HSSE', 2, 5, 'Partially effective', 2, 4, 'Run an emergency drill at each depot every three months.'],
   ]
   const risks: T.Risk[] = RK.map((x, i) => {
     const inh = x[3] * x[4], res = x[6] * x[7]
-    return { ...base('rsk-' + pad(i + 1, 3), now - int(30, 300) * DAY), riskNo: 'RSK-' + pad(i + 1, 3), title: x[0], category: x[1], department: x[2], owner: x[2] + ' lead', likelihood: x[3], impact: x[4], inherent: inh, controlEffectiveness: x[5], residualL: x[6], residualI: x[7], residual: res, level: riskLevel(res), mitigation: 'Mitigation plan to be confirmed by risk owner (sample text).', reviewDate: iso(now + int(-20, 120) * DAY), status: chance(0.7) ? 'Mitigating' : 'Open' }
+    return { ...base('rsk-' + pad(i + 1, 3), now - int(30, 300) * DAY), riskNo: 'RSK-' + pad(i + 1, 3), title: x[0], category: x[1], department: x[2], owner: x[2] + ' lead', likelihood: x[3], impact: x[4], inherent: inh, controlEffectiveness: x[5], residualL: x[6], residualI: x[7], residual: res, level: riskLevel(res), mitigation: x[8], reviewDate: iso(now + int(-20, 120) * DAY), status: chance(0.7) ? 'Mitigating' : 'Open' }
   })
 
   // ---- actions
@@ -301,13 +301,13 @@ export function generate(P: SeedPreset) {
   for (const d of deliveries.filter(d => d.reconciliation === 'Under investigation').slice(-15)) addAction(`Investigate shortage on ${d.deliveryNo} (${d.route})`, 'Shortage', d.deliveryNo, 'Operations', 'High', new Date(d.deliveredAt).getTime() + DAY)
   for (const k of risks.filter(k => k.level === 'High' || k.level === 'Critical')) addAction(`Complete mitigation plan for ${k.riskNo}: ${k.title}`, 'Risk', k.riskNo, k.department, k.level === 'Critical' ? 'Critical' : 'High', now - int(10, 90) * DAY)
 
-  // Made-up people. Dispatch and operations have two each, because a trip needs a second person to approve it.
+  // Dispatch and operations have two each, because a trip needs a second person to approve it.
   const people: [T.RoleKey, string, string][] = [['superadmin', 'Ngozi Adeleke', 'IT'], ['executive', 'Ibrahim Danladi', 'Executive'], ['risk', 'Funke Olatunji', 'Operations'], ['fleet', 'Emeka Nwosu', 'Fleet'], ['dispatch', 'Amina Yusuf', 'Dispatch'], ['dispatch', 'Tunde Bakare', 'Dispatch'], ['ops', 'Grace Effiong', 'Operations'], ['ops', 'Sani Garba', 'Operations'],
     ['hsse', 'Chidi Okeke', 'HSSE'], ['maintenance', 'Musa Abubakar', 'Maintenance'], ['finance', 'Yetunde Afolabi', 'Finance'], ['hr', 'Blessing Udoh', 'HR'], ['staff', 'Peter Ojo', 'Operations']]
   const users: T.AppUser[] = people.map(([role, name, department], i) => ({ ...base('usr-' + (i + 1)), name, email: `${name.toLowerCase().replace(' ', '.')}@demo.invalid`, role, department, status: 'Active' as const }))
   const desk = users.filter(u => u.role === 'dispatch')
   trips.filter(t => t.status === 'Awaiting Approval' || t.status === 'Scheduled').forEach((t, i) => { const u = desk[i % 2]; t.requestedBy = u.name; t.preparedBy = [u.id] })
-  const audit: T.AuditLog[] = [{ ...base('aud-0'), actor: 'system', action: 'SEED', entity: 'database', entityId: '-', detail: `Seeded demo dataset "${P.label}" (seed ${P.seed})` }]
+  const audit: T.AuditLog[] = [{ ...base('aud-0'), actor: 'system', action: 'SEED', entity: 'database', entityId: '-', detail: `Loaded the demo records: ${P.label}` }]
   return { depots, clients, vehicles, drivers, trips, deliveries, faults, theft, incidents, risks, actions, compliance, maintenance, users, audit }
 }
 export { DEPTS }

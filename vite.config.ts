@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 /** The browser demo runs the server's rules in the page, with storage and sign-in swapped for versions that need no server. */
 const browserDemo: Plugin = { name: 'browser-demo', enforce: 'pre', resolveId: (id, from) => (from?.includes('/server/') && ['./store', './auth'].includes(id) ? fileURLToPath(new URL(`./src/demo/${id.slice(2)}.ts`, import.meta.url)) : undefined) }
-const ABOUT = 'Follow every tanker load from the depot to the customer, and see what went missing on the way. A working demo with made-up data, by Zorbit Technology.'
+const ABOUT = 'Follow each tanker from the depot to the customer and see how much fuel went missing on the way. Try the live demo, built by Zorbit Technology.'
 const SITE = 'https://haulage-operations.vercel.app/'
 /** What a shared link to the demo shows. */
 const shareTags: Plugin = { name: 'share-tags', transformIndexHtml: html => ({ html: html.replace(/<title>.*<\/title>/, '<title>Litremark, operations software for petroleum haulage</title>').replace('#DBE2DF', '#00553B'), tags: [['description', ABOUT], ['twitter:card', 'summary_large_image']].map(([name, content]) => ({ tag: 'meta', attrs: { name, content } })).concat([['og:type', 'website'], ['og:url', SITE], ['og:title', 'Litremark: know where every litre went'], ['og:description', ABOUT], ['og:image', SITE + 'brand/share.jpg']].map(([property, content]) => ({ tag: 'meta', attrs: { property, content } as any }))) }) }
